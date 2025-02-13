@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: BSD-3-Clause
 pragma solidity ^0.8.10;
 
-import "./CEther.sol";
+import './CLac.sol';
 
 /**
  * @title Compound's Maximillion Contract
@@ -9,40 +9,40 @@ import "./CEther.sol";
  */
 contract Maximillion {
     /**
-     * @notice The default cEther market to repay in
+     * @notice The default cLAC market to repay in
      */
-    CEther public cEther;
+    CLac public cLac;
 
     /**
-     * @notice Construct a Maximillion to repay max in a CEther market
+     * @notice Construct a Maximillion to repay max in a CLac market
      */
-    constructor(CEther cEther_) public {
-        cEther = cEther_;
+    constructor(CLac cLac_) {
+        cLac = cLac_;
     }
 
     /**
-     * @notice msg.sender sends Ether to repay an account's borrow in the cEther market
-     * @dev The provided Ether is applied towards the borrow balance, any excess is refunded
+     * @notice msg.sender sends Lac to repay an account's borrow in the cLac market
+     * @dev The provided Lac is applied towards the borrow balance, any excess is refunded
      * @param borrower The address of the borrower account to repay on behalf of
      */
     function repayBehalf(address borrower) public payable {
-        repayBehalfExplicit(borrower, cEther);
+        repayBehalfExplicit(borrower, cLac);
     }
 
     /**
-     * @notice msg.sender sends Ether to repay an account's borrow in a cEther market
-     * @dev The provided Ether is applied towards the borrow balance, any excess is refunded
+     * @notice msg.sender sends Lac to repay an account's borrow in a cLac market
+     * @dev The provided Lac is applied towards the borrow balance, any excess is refunded
      * @param borrower The address of the borrower account to repay on behalf of
-     * @param cEther_ The address of the cEther contract to repay in
+     * @param cLac_ The address of the cLac contract to repay in
      */
-    function repayBehalfExplicit(address borrower, CEther cEther_) public payable {
+    function repayBehalfExplicit(address borrower, CLac cLac_) public payable {
         uint received = msg.value;
-        uint borrows = cEther_.borrowBalanceCurrent(borrower);
+        uint borrows = cLac_.borrowBalanceCurrent(borrower);
         if (received > borrows) {
-            cEther_.repayBorrowBehalf{value: borrows}(borrower);
+            cLac_.repayBorrowBehalf{value: borrows}(borrower);
             payable(msg.sender).transfer(received - borrows);
         } else {
-            cEther_.repayBorrowBehalf{value: received}(borrower);
+            cLac_.repayBorrowBehalf{value: received}(borrower);
         }
     }
 }
