@@ -1,0 +1,15 @@
+[profile.default]
+solc_version = "0.8.10"
+src = "src"
+out = "out"
+libs = ["lib"]
+
+[etherscan]
+lachain = { key = "${ETHERSCAN_API_KEY}" }
+latestnet = { key = "${ETHERSCAN_API_KEY}", url = "https://testexplorer-api.lachain.network/api" }
+
+[rpc_endpoints]
+lachain = "${LACHAIN_RPC_URL}"
+latestnet = "${LATESTNET_RPC_URL}"
+
+# See more config options https://github.com/foundry-rs/foundry/blob/master/crates/config/README.md#all-options
