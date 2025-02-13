@@ -411,6 +411,17 @@ contract CErc20Delegator is CTokenInterface, CErc20Interface, CDelegatorInterfac
         return abi.decode(data, (uint));
     }
 
+   /**
+      * @notice Sets a new whitelist for the market
+      * @dev Admin function to set a new whitelist
+      * @param newWhitelist The address of the new whitelist
+      * @return uint 0=success, otherwise a failure (see ErrorReporter.sol for details)
+      */
+    function _setWhitelist(WhitelistAccess newWhitelist) override public returns (uint) {
+        bytes memory data = delegateToImplementation(abi.encodeWithSignature("_setWhitelist(address)", newWhitelist));
+        return abi.decode(data, (uint));
+    }
+
     /**
      * @notice Internal method to delegate execution to another contract
      * @dev It returns to the external caller whatever the implementation returns or forwards reverts

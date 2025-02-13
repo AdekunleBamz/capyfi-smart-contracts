@@ -5,6 +5,7 @@ import "./ComptrollerInterface.sol";
 import "./InterestRateModel.sol";
 import "./EIP20NonStandardInterface.sol";
 import "./ErrorReporter.sol";
+import "./Access/WhitelistAccess.sol";
 
 contract CTokenStorage {
     /**
@@ -109,6 +110,11 @@ contract CTokenStorage {
      * @notice Share of seized collateral that is added to reserves
      */
     uint public constant protocolSeizeShareMantissa = 2.8e16; //2.8%
+
+     /**
+     * @notice Whitelist contract 
+     */
+    WhitelistAccess public whitelist;
 }
 
 abstract contract CTokenInterface is CTokenStorage {
@@ -198,6 +204,10 @@ abstract contract CTokenInterface is CTokenStorage {
      */
     event Approval(address indexed owner, address indexed spender, uint amount);
 
+    /**
+     * @notice Event emitted when whitelist is changed
+     */
+    event NewWhitelist(WhitelistAccess oldWhitelist, WhitelistAccess newWhitelist);
 
     /*** User Interface ***/
 
@@ -228,6 +238,7 @@ abstract contract CTokenInterface is CTokenStorage {
     function _setReserveFactor(uint newReserveFactorMantissa) virtual external returns (uint);
     function _reduceReserves(uint reduceAmount) virtual external returns (uint);
     function _setInterestRateModel(InterestRateModel newInterestRateModel) virtual external returns (uint);
+    function _setWhitelist(WhitelistAccess newWhitelist) virtual external returns (uint);
 }
 
 contract CErc20Storage {
