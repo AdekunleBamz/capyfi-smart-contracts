@@ -24,7 +24,7 @@ We use **tags** to differentiate between the original code and our modifications
    - This state is tagged so we can reference the exact upstream version.
 
 2. **`v-current-deployment`**  
-   - Based on `v1.0`, it includes the changes actually deployed in our environment.  
+   - Based on `v1.0`, it includes the changes currently deployed in our environment.  
    - Main changes include:  
      - Custom `SimplePriceOracle` (with Ownable functionality).  
      - `CLac` native token contract.  
