@@ -51,6 +51,8 @@ contract DeployInterestRateModels is Script {
             iRM_WETH_Updateable: interestRateModelAddresses["IRM_WETH_Updateable"],
             iRM_LAC_Updateable: interestRateModelAddresses["IRM_LAC_Updateable"],
             iRM_WBTC_Updateable: interestRateModelAddresses["IRM_WBTC_Updateable"],
+            iRM_USDT_Updateable: interestRateModelAddresses["IRM_USDT_Updateable"],
+            iRM_USDC_Updateable: interestRateModelAddresses["IRM_USDC_Updateable"],
             iRM_MockCToken_Updateable: interestRateModelAddresses["IRM_MockCToken_Updateable"]
         });
     }

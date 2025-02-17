@@ -10,7 +10,6 @@ contract ProdConfig is Config {
     function getInterestRateModels() public pure override returns (CInterestRateModel[] memory models) {
         models = new CInterestRateModel[](6);
 
-        // Dynamically add elements to the array using push
         models[0] = (
             CInterestRateModel({
                 name: "IRM_UXD_Updateable",

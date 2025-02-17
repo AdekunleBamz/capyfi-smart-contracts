@@ -44,6 +44,12 @@ contract DeployCTokens is CustomConfig, Script {
             } else if (keccak256(abi.encodePacked(c.args.symbol)) == keccak256(abi.encodePacked("cWBTC"))) {
                 c.args.underlying = mockTokens.wbtc;
                 c.args.interestRateModel = interestRateModels.iRM_WBTC_Updateable;
+            } else if (keccak256(abi.encodePacked(c.args.symbol)) == keccak256(abi.encodePacked("cUSDT"))) {
+                c.args.underlying = mockTokens.usdt;
+                c.args.interestRateModel = interestRateModels.iRM_USDT_Updateable;
+            } else if (keccak256(abi.encodePacked(c.args.symbol)) == keccak256(abi.encodePacked("cUSDC"))) {
+                c.args.underlying = mockTokens.usdc;
+                c.args.interestRateModel = interestRateModels.iRM_USDC_Updateable;
             } else if (keccak256(abi.encodePacked(c.args.symbol)) == keccak256(abi.encodePacked("cMOCK"))) {
                 c.args.underlying = mockTokens.mockUnderlying;
                 c.args.interestRateModel = interestRateModels.iRM_MockCToken_Updateable;
@@ -105,6 +111,8 @@ contract DeployCTokens is CustomConfig, Script {
             cWETH: cTokenAddresses["cWETH"],
             cLAC: cTokenAddresses["cLAC"],
             cWBTC: cTokenAddresses["cWBTC"],
+            cUSDT: cTokenAddresses["cUSDT"],
+            cUSDC: cTokenAddresses["cUSDC"],
             cMOCK: cTokenAddresses["cMOCK"]
         });
     }

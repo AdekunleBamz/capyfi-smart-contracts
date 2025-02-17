@@ -36,6 +36,8 @@ contract DeployMockTokens is CustomConfig, Script {
             uxd: tokens["UXD"],
             weth: tokens["WETH"],
             wbtc: tokens["WBTC"],
+            usdt: tokens["USDT"],
+            usdc: tokens["USDC"],
             mockUnderlying: tokens["MOCK"]
         });
     }
