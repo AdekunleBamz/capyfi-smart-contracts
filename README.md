@@ -1,66 +1,90 @@
-## Foundry
+## Foundry + Makefile
 
-**Foundry is a blazing fast, portable and modular toolkit for Ethereum application development written in Rust.**
+This project uses [Foundry](https://book.getfoundry.sh/) under the hood, wrapped in a convenient **Makefile** to streamline common tasks such as building, testing, deploying, etc.
 
-Foundry consists of:
+### Prerequisites
 
--   **Forge**: Ethereum testing framework (like Truffle, Hardhat and DappTools).
--   **Cast**: Swiss army knife for interacting with EVM smart contracts, sending transactions and getting chain data.
--   **Anvil**: Local Ethereum node, akin to Ganache, Hardhat Network.
--   **Chisel**: Fast, utilitarian, and verbose solidity REPL.
+-   [Foundry](https://book.getfoundry.sh/getting-started/installation) installed
+---
 
-## Documentation
+## Quick Start
 
-https://book.getfoundry.sh/
+1. **Clone** the repository and navigate into it.
+2. **Install** dependencies:
+   ```shell
+   make install
+   ```
+3. **Build** the project:
+   ```shell
+   make build
+   ```
+4. **Test** the project:
+   ```shell
+   make test
+   ```
 
-## Usage
+---
 
-### Build
+## Available Make Targets
 
-```shell
-$ forge build
-```
+Below are the main targets from the [`Makefile`](./Makefile) and what they do.
 
-### Test
+| Target                         | Description                                                                        |
+|--------------------------------|------------------------------------------------------------------------------------|
+| `make help`                    | Shows help information and usage examples                                          |
+| `make all`                     | Removes artifacts, reinstall dependencies, updates, then builds                    |
+| `make clean`                   | Cleans Foundry artifacts (removes generated files under `out/` and `cache/`)       |
+| `make remove`                  | Removes modules (`.gitmodules` and `lib`)                                          |
+| `make install`                 | Installs dependencies (OpenZeppelin, forge-std, etc.)                              |
+| `make build`                   | Compiles all contracts using Foundry                                               |
+| `make test`                    | Runs all Foundry tests                                                              |
+| `make anvil`                   | Starts a local Anvil testnet on a deterministic mnemonic                           |
+| `make deploy-capyfi-protocol`  | Example deployment (see `script/DeployCapyfiProtocolAll.s.sol`)                    |
+| `make deploy-irm`             | Example deployment for interest rate models                                         |
+| `make deploy-cLac`             | Example deployment for cLac token                                                  |
 
-```shell
-$ forge test
-```
+> **Note**: Some deployment targets require environment variables (RPC URLs, private keys, etc.). See [`.env`](./.env) for configuration and usage.
 
-### Format
+---
 
-```shell
-$ forge fmt
-```
+## Deployment Usage
 
-### Gas Snapshots
-
-```shell
-$ forge snapshot
-```
-
-### Anvil
-
-```shell
-$ anvil
-```
-
-### Deploy
-
-```shell
-$ forge script script/Counter.s.sol:CounterScript --rpc-url <your_rpc_url> --private-key <your_private_key>
-```
-
-### Cast
+You can pass extra arguments to the `make` deployment targets through `ARGS`. For example, to deploy the **Interest Rate Models** to `latestnet`:
 
 ```shell
-$ cast <subcommand>
+make deploy-irm ARGS="--network latestnet"
 ```
 
-### Help
+The Makefile detects `--network latestnet` and sets up the correct RPC URL and private key from your `.env` file.
 
-```shell
-$ forge --help
-$ anvil --help
-$ cast --help
-```
+---
+
+## Local Development
+
+To test locally:
+1. In one terminal, run:
+   ```shell
+   make anvil
+   ```
+   This starts a local development chain at [http://localhost:8545](http://localhost:8545).
+
+2. In another terminal, deploy contracts or run tests:
+   ```shell
+   make build
+   make test
+   ```
+   or
+   ```shell
+   make deploy-capyfi-protocol
+   ```
+   (which defaults to using the local chain if no `ARGS` are passed).
+
+---
+
+## Further Documentation
+
+-   [Foundry Book](https://book.getfoundry.sh/) - official documentation
+-   [Solidity](https://docs.soliditylang.org/) - reference docs for the Solidity language
+-   [OpenZeppelin](https://docs.openzeppelin.com/contracts) - for audited base contracts
+
+For any custom logic or advanced usage (like verifying on specific explorers, advanced arguments, etc.), see the [Makefile](./Makefile) or the [`scripts/`](./script) folder for reference.
