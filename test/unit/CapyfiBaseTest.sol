@@ -3,6 +3,8 @@ pragma solidity ^0.8.10;
 
 import "forge-std/Test.sol";
 
+import {Whitelist} from "src/contracts/Access/Whitelist.sol";
+import {WhitelistAccess} from "src/contracts/Access/WhitelistAccess.sol";
 import {CLac} from "src/contracts/CLac.sol";
 import {SimplePriceOracle} from "src/contracts/SimplePriceOracle.sol";
 import {ComptrollerInterface} from "src/contracts/ComptrollerInterface.sol";
@@ -21,6 +23,7 @@ contract CapyfiBaseTest is Test {
     address internal user2;
     address internal attacker;
 
+    Whitelist internal whitelist;
     CLac internal cLac;
     SimplePriceOracle internal oracle;
     MockComptroller internal comptroller;
@@ -43,7 +46,8 @@ contract CapyfiBaseTest is Test {
         // Start deploying from admin
         vm.startPrank(admin);
 
-        // Deploy Comptroller & IR Model
+        whitelist = new Whitelist();
+
         comptroller = new MockComptroller();
         irModel = new MockInterestRateModel();
 

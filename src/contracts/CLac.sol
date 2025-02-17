@@ -50,7 +50,7 @@ contract CLac is CToken {
      * @notice Sender supplies assets into the market and receives cTokens in exchange
      * @dev Reverts upon any failure
      */
-    function mint() external payable {
+    function mint() external payable _checkWhitelist(msg.sender) {
         mintInternal(msg.value);
     }
 
@@ -125,7 +125,7 @@ contract CLac is CToken {
     /**
      * @notice Send Lac to CLac to mint
      */
-    receive() external payable {
+    receive() external payable _checkWhitelist(msg.sender) {
         mintInternal(msg.value);
     }
 

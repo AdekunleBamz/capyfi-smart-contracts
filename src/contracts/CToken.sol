@@ -1025,6 +1025,30 @@ abstract contract CToken is CTokenInterface, ExponentialNoError, TokenErrorRepor
     }
 
     /**
+     * @notice Sets a new whitelist for the market
+     * @dev Admin function to set a new whitelist
+     * @return uint 0=success, otherwise a failure (see ErrorReporter.sol for details)
+     */
+    function _setWhitelist(WhitelistAccess newWhitelist) override public returns (uint) {
+        // Check caller is admin
+        if (msg.sender != admin) {
+            revert SetWhitelistAdminOwnerCheck();
+        }
+
+        WhitelistAccess oldWhitelist = whitelist;
+        // Ensure invoke newWhitelist.isWhitelistAccess() returns true
+        require(newWhitelist.isWhitelistAccess(), "marker method returned false");
+
+        // Set new whitelist
+        whitelist = newWhitelist;
+
+        // Emit newWhitelist event
+        emit NewWhitelist(oldWhitelist, newWhitelist);
+
+        return NO_ERROR;
+    }
+
+    /**
      * @notice Reduces reserves by transferring to admin
      * @dev Requires fresh interest accrual
      * @param reduceAmount Amount of reduction to reserves
@@ -1152,5 +1176,17 @@ abstract contract CToken is CTokenInterface, ExponentialNoError, TokenErrorRepor
         _notEntered = false;
         _;
         _notEntered = true; // get a gas-refund post-Istanbul
+    }
+
+    /*** Whitelist check ***/
+    /**
+     * @notice modifier to check if an account is on the whitelist
+     * @param account The address to check
+     */
+    modifier _checkWhitelist(address account) {
+        if (address(whitelist) != address(0)) {
+            require(whitelist.isWhitelisted(account), "WhitelistAccess: not whitelisted");
+        }
+        _;
     }
 }
