@@ -124,4 +124,6 @@ contract TokenErrorReporter {
 
     error SetInterestRateModelOwnerCheck();
     error SetInterestRateModelFreshCheck();
+
+    error SetWhitelistAdminOwnerCheck();
 }

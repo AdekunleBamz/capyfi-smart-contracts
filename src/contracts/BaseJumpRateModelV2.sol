@@ -19,9 +19,9 @@ abstract contract BaseJumpRateModelV2 is InterestRateModel {
     address public owner;
 
     /**
-     * @notice The approximate number of blocks per year that is assumed by the interest rate model
+     * @notice The approximate number of blocks per year that is assumed by the interest rate model (assuming 5s blocks)
      */
-    uint public constant blocksPerYear = 2102400;
+    uint public constant blocksPerYear = 6307200;
 
     /**
      * @notice The multiplier of utilization rate that gives the slope of the interest rate
