@@ -13,6 +13,8 @@ abstract contract Config {
         address iRM_WETH_Updateable;
         address iRM_LAC_Updateable;
         address iRM_WBTC_Updateable;
+        address iRM_USDT_Updateable;
+        address iRM_USDC_Updateable;
         address iRM_MockCToken_Updateable;
     }
 
@@ -20,6 +22,8 @@ abstract contract Config {
         address uxd;
         address weth;
         address wbtc;
+        address usdt;
+        address usdc;
         address mockUnderlying;
     }
 
@@ -28,6 +32,8 @@ abstract contract Config {
         address cWETH;
         address cLAC;
         address cWBTC;
+        address cUSDT;
+        address cUSDC;
         address cMOCK;
     }
 
