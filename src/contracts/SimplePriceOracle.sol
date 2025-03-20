@@ -34,7 +34,7 @@ contract SimplePriceOracle is PriceOracle, Ownable {
 
     function _getUnderlyingAddress(CToken cToken) private view returns (address) {
         address asset;
-        if (compareStrings(cToken.symbol(), 'cLAC')) {
+        if (compareStrings(cToken.symbol(), 'caLAC') || compareStrings(cToken.symbol(), 'caETH')) {
             asset = 0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE;
         } else {
             asset = address(CErc20(address(cToken)).underlying());

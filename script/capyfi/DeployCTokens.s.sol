@@ -32,25 +32,25 @@ contract DeployCTokens is CustomConfig, Script {
         for (uint256 i = 0; i < configCtokens.length; i++) {
             CTokenInfo memory c = configCtokens[i];
 
-            if (keccak256(abi.encodePacked(c.args.symbol)) == keccak256(abi.encodePacked("cUXD"))) {
+            if (keccak256(abi.encodePacked(c.args.symbol)) == keccak256(abi.encodePacked("caUXD"))) {
                 c.args.underlying = mockTokens.uxd;
                 c.args.interestRateModel = interestRateModels.iRM_UXD_Updateable;
-            } else if (keccak256(abi.encodePacked(c.args.symbol)) == keccak256(abi.encodePacked("cWETH"))) {
+            } else if (keccak256(abi.encodePacked(c.args.symbol)) == keccak256(abi.encodePacked("caWETH"))) {
                 c.args.underlying = mockTokens.weth;
                 c.args.interestRateModel = interestRateModels.iRM_WETH_Updateable;
-            } else if (keccak256(abi.encodePacked(c.args.symbol)) == keccak256(abi.encodePacked("cLAC"))) {
+            } else if (keccak256(abi.encodePacked(c.args.symbol)) == keccak256(abi.encodePacked("caLAC"))) {
                 c.args.underlying = 0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE;
                 c.args.interestRateModel = interestRateModels.iRM_LAC_Updateable;
-            } else if (keccak256(abi.encodePacked(c.args.symbol)) == keccak256(abi.encodePacked("cWBTC"))) {
+            } else if (keccak256(abi.encodePacked(c.args.symbol)) == keccak256(abi.encodePacked("caWBTC"))) {
                 c.args.underlying = mockTokens.wbtc;
                 c.args.interestRateModel = interestRateModels.iRM_WBTC_Updateable;
-            } else if (keccak256(abi.encodePacked(c.args.symbol)) == keccak256(abi.encodePacked("cUSDT"))) {
+            } else if (keccak256(abi.encodePacked(c.args.symbol)) == keccak256(abi.encodePacked("caUSDT"))) {
                 c.args.underlying = mockTokens.usdt;
                 c.args.interestRateModel = interestRateModels.iRM_USDT_Updateable;
-            } else if (keccak256(abi.encodePacked(c.args.symbol)) == keccak256(abi.encodePacked("cUSDC"))) {
+            } else if (keccak256(abi.encodePacked(c.args.symbol)) == keccak256(abi.encodePacked("caUSDC"))) {
                 c.args.underlying = mockTokens.usdc;
                 c.args.interestRateModel = interestRateModels.iRM_USDC_Updateable;
-            } else if (keccak256(abi.encodePacked(c.args.symbol)) == keccak256(abi.encodePacked("cMOCK"))) {
+            } else if (keccak256(abi.encodePacked(c.args.symbol)) == keccak256(abi.encodePacked("caMOCK"))) {
                 c.args.underlying = mockTokens.mockUnderlying;
                 c.args.interestRateModel = interestRateModels.iRM_MockCToken_Updateable;
             }
@@ -107,13 +107,13 @@ contract DeployCTokens is CustomConfig, Script {
         vm.stopBroadcast();
 
         return Config.DeployedCTokens({
-            cUXD: cTokenAddresses["cUXD"],
-            cWETH: cTokenAddresses["cWETH"],
-            cLAC: cTokenAddresses["cLAC"],
-            cWBTC: cTokenAddresses["cWBTC"],
-            cUSDT: cTokenAddresses["cUSDT"],
-            cUSDC: cTokenAddresses["cUSDC"],
-            cMOCK: cTokenAddresses["cMOCK"]
+            caUXD: cTokenAddresses["caUXD"],
+            caWETH: cTokenAddresses["caWETH"],
+            caLAC: cTokenAddresses["caLAC"],
+            caWBTC: cTokenAddresses["caWBTC"],
+            caUSDT: cTokenAddresses["caUSDT"],
+            caUSDC: cTokenAddresses["caUSDC"],
+            caMOCK: cTokenAddresses["caMOCK"]
         });
     }
 

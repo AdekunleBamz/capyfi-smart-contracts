@@ -383,7 +383,7 @@ abstract contract CToken is CTokenInterface, ExponentialNoError, TokenErrorRepor
      * @dev Accrues interest whether or not the operation succeeds, unless reverted
      * @param mintAmount The amount of the underlying asset to supply
      */
-    function mintInternal(uint mintAmount) internal nonReentrant {
+    function mintInternal(uint mintAmount) internal nonReentrant _checkWhitelist(msg.sender) {
         accrueInterest();
         // mintFresh emits the actual Mint event if successful and logs on errors, so we don't need to
         mintFresh(msg.sender, mintAmount);
@@ -1184,7 +1184,8 @@ abstract contract CToken is CTokenInterface, ExponentialNoError, TokenErrorRepor
      * @param account The address to check
      */
     modifier _checkWhitelist(address account) {
-        if (address(whitelist) != address(0)) {
+        // Only check whitelist if it exists and is active
+        if (address(whitelist) != address(0) && whitelist.isActive()) {
             require(whitelist.isWhitelisted(account), "WhitelistAccess: not whitelisted");
         }
         _;

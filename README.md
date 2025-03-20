@@ -40,8 +40,6 @@ Below are the main targets from the [`Makefile`](./Makefile) and what they do.
 | `make test`                    | Runs all Foundry tests                                                              |
 | `make anvil`                   | Starts a local Anvil testnet on a deterministic mnemonic                           |
 | `make deploy-capyfi-protocol`  | Example deployment (see `script/DeployCapyfiProtocolAll.s.sol`)                    |
-| `make deploy-irm`             | Example deployment for interest rate models                                         |
-| `make deploy-cLac`             | Example deployment for cLac token                                                  |
 
 > **Note**: Some deployment targets require environment variables (RPC URLs, private keys, etc.). See [`.env`](./.env) for configuration and usage.
 
@@ -81,8 +79,22 @@ To test locally:
 
 ---
 
+## Whitelist Functionality
+
+This fork adds whitelist functionality to the Compound protocol, allowing for controlled access to token minting operations. The whitelist implementation:
+
+- Uses role-based access control with ADMIN_ROLE and WHITELISTED_ROLE
+- Follows the UUPS upgradeability pattern
+- Integrates with CToken contracts to restrict minting operations
+- Can be activated/deactivated by admins
+
+For details on the whitelist implementation and security considerations, see the [audit documentation](./docs/audit-docs.md).
+
+---
+
 ## Further Documentation
 
+-   [Audit Documentation](./docs/audit-docs.md) - Detailed overview of modifications and whitelist functionality
 -   [Foundry Book](https://book.getfoundry.sh/) - official documentation
 -   [Solidity](https://docs.soliditylang.org/) - reference docs for the Solidity language
 -   [OpenZeppelin](https://docs.openzeppelin.com/contracts) - for audited base contracts

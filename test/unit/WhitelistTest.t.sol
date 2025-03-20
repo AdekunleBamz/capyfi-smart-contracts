@@ -3,16 +3,21 @@ pragma solidity ^0.8.10;
 
 import "./CapyfiBaseTest.sol"; 
 import {Whitelist} from "src/contracts/Access/Whitelist.sol"; 
+import {ERC1967Proxy} from "openzeppelin-contracts/proxy/ERC1967/ERC1967Proxy.sol";
 
 // ---------------------------------------------------------------------
 // Whitelist Tests
 // ---------------------------------------------------------------------
 contract WhitelistTest is CapyfiBaseTest {
-    /// @notice Verifies that the deployer has the whitelist admin role by default
+    /// @notice Verifies that the admin has the admin role by default
     function testInitialAdminRole() public view {
-        // admin was the msg.sender in Whitelist's constructor
-        bool isAdminRole = whitelist.hasRole(whitelist.WHITELIST_ADMIN_ROLE(), admin);
-        assertTrue(isAdminRole, "admin should be whitelist admin");
+        // admin was set during initialization
+        bool isAdminRole = whitelist.hasRole(whitelist.ADMIN_ROLE(), admin);
+        assertTrue(isAdminRole, "admin should have admin role");
+        
+        // Also check that admin has the DEFAULT_ADMIN_ROLE (required by AccessControl)
+        bool isDefaultAdmin = whitelist.hasRole(whitelist.DEFAULT_ADMIN_ROLE(), admin);
+        assertTrue(isDefaultAdmin, "admin should have DEFAULT_ADMIN_ROLE");
     }
 
     /// @notice Ensures an admin can add a user to the whitelist
@@ -32,7 +37,7 @@ contract WhitelistTest is CapyfiBaseTest {
     function testNonAdminCannotAddWhitelist() public {
         // user2 tries
         vm.prank(user2);
-        vm.expectRevert("WhitelistAccess: caller does not have the WHITELIST_ADMIN_ROLE role");
+        vm.expectRevert("WhitelistAccess: caller does not have the ADMIN_ROLE");
         whitelist.addWhitelisted(user1);
 
         // still not whitelisted
@@ -54,27 +59,27 @@ contract WhitelistTest is CapyfiBaseTest {
         assertFalse(whitelist.isWhitelisted(user1));
     }
 
-    /// @notice Ensures only an existing whitelist admin can add a new whitelist admin
-    function testOnlyWhitelistAdminCanAddAdmin() public {
-        // user2 tries to add user1 as a new whitelist admin => revert
+    /// @notice Ensures only an existing admin can add a new admin
+    function testOnlyAdminCanAddAdmin() public {
+        // user2 tries to add user1 as a new admin => revert
         vm.prank(user2);
-        vm.expectRevert("WhitelistAccess: caller does not have the WHITELIST_ADMIN_ROLE role");
-        whitelist.addWhitelistAdmin(user1);
+        vm.expectRevert("WhitelistAccess: caller does not have the ADMIN_ROLE");
+        whitelist.addAdmin(user1);
 
         // admin can successfully add user1 as an admin
         vm.prank(admin);
-        whitelist.addWhitelistAdmin(user1);
+        whitelist.addAdmin(user1);
 
         // Check the role
-        bool hasAdminRole = whitelist.hasRole(whitelist.WHITELIST_ADMIN_ROLE(), user1);
-        assertTrue(hasAdminRole, "user1 should have WHITELIST_ADMIN_ROLE now");
+        bool hasAdminRole = whitelist.hasRole(whitelist.ADMIN_ROLE(), user1);
+        assertTrue(hasAdminRole, "user1 should have ADMIN_ROLE now");
     }
 
     /// @notice Verifies that a newly added admin can also add addresses to the whitelist
-    function testNewWhitelistAdminCanAddWhitelisted() public {
+    function testNewAdminCanAddWhitelisted() public {
         // admin adds user2 as a new admin
         vm.startPrank(admin);
-        whitelist.addWhitelistAdmin(user2);
+        whitelist.addAdmin(user2);
         vm.stopPrank();
 
         // user2 is now an admin and can add user1 to the whitelist
@@ -83,22 +88,88 @@ contract WhitelistTest is CapyfiBaseTest {
         assertTrue(whitelist.isWhitelisted(user1), "user1 should be whitelisted by user2");
     }
 
-    /// @notice Ensures only a whitelist admin can remove another admin
-    function testOnlyWhitelistAdminCanRemoveAdmin() public {
+    /// @notice Ensures only a admin can remove another admin
+    function testOnlyAdminCanRemoveAdmin() public {
         // admin grants user1 the admin role
         vm.startPrank(admin);
-        whitelist.addWhitelistAdmin(user1);
+        whitelist.addAdmin(user1);
         vm.stopPrank();
 
         // user2 (non-admin) tries to remove admin from user1 => revert
         vm.prank(user2);
-        vm.expectRevert("WhitelistAccess: caller does not have the WHITELIST_ADMIN_ROLE role");
-        whitelist.removeWhitelistAdmin(user1);
+        vm.expectRevert("WhitelistAccess: caller does not have the ADMIN_ROLE");
+        whitelist.removeAdmin(user1);
 
         // admin can remove user1 as an admin
         vm.prank(admin);
-        whitelist.removeWhitelistAdmin(user1);
-        bool stillAdmin = whitelist.hasRole(whitelist.WHITELIST_ADMIN_ROLE(), user1);
-        assertFalse(stillAdmin, "user1 should no longer have WHITELIST_ADMIN_ROLE");
+        whitelist.removeAdmin(user1);
+        bool stillAdmin = whitelist.hasRole(whitelist.ADMIN_ROLE(), user1);
+        assertFalse(stillAdmin, "user1 should no longer have ADMIN_ROLE");
+    }
+    
+    /// @notice Test the activation and deactivation functionality
+    function testActivateAndDeactivateWhitelist() public {
+        // Whitelist should be active by default
+        assertTrue(whitelist.isActive(), "Whitelist should be active by default");
+        
+        // Deactivate whitelist
+        vm.prank(admin);
+        whitelist.deactivate();
+        
+        // Check deactivated state
+        assertFalse(whitelist.isActive(), "Whitelist should be deactivated");
+        
+        // Reactivate whitelist
+        vm.prank(admin);
+        whitelist.activate();
+        
+        // Check activated state
+        assertTrue(whitelist.isActive(), "Whitelist should be activated again");
+    }
+    
+    /// @notice Test upgrading the implementation
+    function testUpgradeImplementation() public {
+        // Create a new implementation
+        vm.startPrank(admin);
+        Whitelist newImplementation = new Whitelist();
+        
+        // Get initial proxy implementation
+        // address initialImplementation = address(whitelistImplementation);
+        
+        // Perform the upgrade - we don't test for the event since it's internal
+        whitelist.upgradeTo(address(newImplementation));
+        vm.stopPrank();
+        
+        // Verify whitelist still functions after upgrade
+        vm.prank(admin);
+        whitelist.addWhitelisted(user1);
+        assertTrue(whitelist.isWhitelisted(user1), "Whitelist should still function after upgrade");
+    }
+    
+    /// @notice Test that non-admins cannot upgrade the implementation
+    function testNonAdminCannotUpgrade() public {
+        // Create a new implementation
+        Whitelist newImplementation = new Whitelist();
+        
+        // user1 tries to upgrade => should revert
+        vm.prank(user1);
+        vm.expectRevert(); // The exact error depends on OpenZeppelin implementation
+        whitelist.upgradeTo(address(newImplementation));
+    }
+    
+    /// @notice Test isAdmin function
+    function testIsAdminFunction() public {
+        // Check that admin is detected as admin
+        assertTrue(whitelist.isAdmin(admin), "Admin should be detected as admin");
+        
+        // Check that user1 is initially not an admin
+        assertFalse(whitelist.isAdmin(user1), "User1 should not be admin initially");
+        
+        // Add user1 as admin
+        vm.prank(admin);
+        whitelist.addAdmin(user1);
+        
+        // Now user1 should be an admin
+        assertTrue(whitelist.isAdmin(user1), "User1 should be admin after granting role");
     }
 }

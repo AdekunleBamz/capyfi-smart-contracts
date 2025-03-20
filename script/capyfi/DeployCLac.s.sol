@@ -12,11 +12,11 @@ import { ProdConfig } from "./config/ProdConfig.sol";
 import { console } from "forge-std/console.sol";
 import { HelperConfig } from "../HelperConfig.s.sol";
 
-contract DeployCLac is Script {
-    address public cLacAddress;
+contract DeploycaLAC is Script {
+    address public caLACAddress;
 
     function run(address account) external returns (address) {
-        console.log("Deploying CLac token with account:", account);
+        console.log("Deploying caLAC token with account:", account);
 
         Config config;
         HelperConfig helperConfig = new HelperConfig();
@@ -38,8 +38,8 @@ contract DeployCLac is Script {
         for (uint256 i = 0; i < configCtokens.length; i++) {
             Config.CTokenInfo memory c = configCtokens[i];
 
-            if (keccak256(abi.encodePacked(c.args.symbol)) == keccak256(abi.encodePacked("cLAC"))) {
-                console.log("Deploying cLAC...");
+            if (keccak256(abi.encodePacked(c.args.symbol)) == keccak256(abi.encodePacked("caLAC"))) {
+                console.log("Deploying caLAC...");
 
                 c.args.underlying = 0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE;
                 c.args.interestRateModel = networkConfig.interestRateModels.iRM_LAC_Updateable;
@@ -56,13 +56,13 @@ contract DeployCLac is Script {
                     payable(c.args.admin)
                 );
 
-                cLacAddress = address(cLac);
-                console.log("Deployed cLAC at:", cLacAddress);
+                caLACAddress = address(cLac);
+                console.log("Deployed caLAC at:", caLACAddress);
                 break; 
             }
         }
 
         vm.stopBroadcast();
-        return cLacAddress;
+        return caLACAddress;
     }
 }
