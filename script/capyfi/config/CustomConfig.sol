@@ -91,7 +91,7 @@ contract CustomConfig is Config {
                     interestRateModel: 0x0000000000000000000000000000000000000000,
                     initialExchangeRateMantissa: 200_000_000_000_000_000_000_000_000,
                     name: "Capyfi Criptodolar UXD",
-                    symbol: "cUXD",
+                    symbol: "caUXD",
                     decimals: 8,
                     admin: 0x0000000000000000000000000000000000000000,
                     implementation: 0x0000000000000000000000000000000000000000
@@ -99,7 +99,12 @@ contract CustomConfig is Config {
                 config: CtokenConfig({
                     collateralFactor: 0,
                     underlyingPrice: 1_000_000_000_000_000_000,
-                    reserveFactor: 0.075e18
+                    reserveFactor: 0.075e18,
+                    chainlinkOracleConfig: chainlinkOracleConfig({
+                        underlyingAssetDecimals: 0,
+                        priceFeed: 0x0000000000000000000000000000000000000000,
+                        fixedPrice: 0
+                    })
                 })
             })
         );
@@ -113,7 +118,7 @@ contract CustomConfig is Config {
                     interestRateModel: 0x0000000000000000000000000000000000000000,
                     initialExchangeRateMantissa: 200_000_000_000_000_000_000_000_000,
                     name: "Capyfi La Coin",
-                    symbol: "cLAC",
+                    symbol: "caLAC",
                     decimals: 8,
                     admin: 0x0000000000000000000000000000000000000000,
                     implementation: 0x0000000000000000000000000000000000000000
@@ -121,7 +126,12 @@ contract CustomConfig is Config {
                 config: CtokenConfig({
                     collateralFactor: 0.75e18,
                     underlyingPrice: 12_548_500_000_000_000,
-                    reserveFactor: 0.5e18
+                    reserveFactor: 0.5e18,
+                    chainlinkOracleConfig: chainlinkOracleConfig({
+                        underlyingAssetDecimals: 0,
+                        priceFeed: 0x0000000000000000000000000000000000000000,
+                        fixedPrice: 0
+                    })
                 })
             })
         );
@@ -135,7 +145,7 @@ contract CustomConfig is Config {
                     interestRateModel: 0x0000000000000000000000000000000000000000,
                     initialExchangeRateMantissa: 200_000_000_000_000_000_000_000_000,
                     name: "Capyfi Wrapped Ether",
-                    symbol: "cWETH",
+                    symbol: "caWETH",
                     decimals: 8,
                     admin: 0x0000000000000000000000000000000000000000,
                     implementation: 0x0000000000000000000000000000000000000000
@@ -143,7 +153,12 @@ contract CustomConfig is Config {
                 config: CtokenConfig({
                     collateralFactor: 0.825e18,
                     underlyingPrice: 2_504_640_000_000_000_000_000,
-                    reserveFactor: 0.2e18
+                    reserveFactor: 0.2e18,
+                    chainlinkOracleConfig: chainlinkOracleConfig({
+                        underlyingAssetDecimals: 0,
+                        priceFeed: 0x0000000000000000000000000000000000000000,
+                        fixedPrice: 0
+                    })
                 })
             })
         );
@@ -157,7 +172,7 @@ contract CustomConfig is Config {
                     interestRateModel: 0x0000000000000000000000000000000000000000,
                     initialExchangeRateMantissa: 20_000_000_000_000_000,
                     name: "Capyfi Wrapped Bitcoin",
-                    symbol: "cWBTC",
+                    symbol: "caWBTC",
                     decimals: 8,
                     admin: 0x0000000000000000000000000000000000000000,
                     implementation: 0x0000000000000000000000000000000000000000
@@ -165,7 +180,12 @@ contract CustomConfig is Config {
                 config: CtokenConfig({
                     collateralFactor: 0.7e18,
                     underlyingPrice: 589_166_300_000_000_000_000_000_000_000_000,
-                    reserveFactor: 0.2e18
+                    reserveFactor: 0.2e18,
+                    chainlinkOracleConfig: chainlinkOracleConfig({
+                        underlyingAssetDecimals: 8,
+                        priceFeed: 0x1b44F3514812d835EB1BDB0acB33d3fA3351Ee43,
+                        fixedPrice: 0
+                    })
                 })
             })
         );
@@ -179,7 +199,7 @@ contract CustomConfig is Config {
                     interestRateModel: 0x0000000000000000000000000000000000000000,
                     initialExchangeRateMantissa: 200_000_000_000_000_000_000_000_000,
                     name: "Mock CToken",
-                    symbol: "cMOCK",
+                    symbol: "caMOCK",
                     decimals: 8,
                     admin: 0x0000000000000000000000000000000000000000,
                     implementation: 0x0000000000000000000000000000000000000000
@@ -187,7 +207,12 @@ contract CustomConfig is Config {
                 config: CtokenConfig({
                     collateralFactor: 0,
                     underlyingPrice: 1_000_000_000_000_000_000,
-                    reserveFactor: 0.075e18
+                    reserveFactor: 0.075e18,
+                    chainlinkOracleConfig: chainlinkOracleConfig({
+                        underlyingAssetDecimals: 0,
+                        priceFeed: 0x0000000000000000000000000000000000000000,
+                        fixedPrice: 0
+                    })
                 })
             })
         );

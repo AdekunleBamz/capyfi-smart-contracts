@@ -5,110 +5,92 @@
 This repository is a fork of the **Compound V2 Protocol**. Our goal is to minimize changes to the original code while adding specific features for our deployment. This document provides:
 
 1. A description of the **base version** (the Compound V2 commit we forked).  
-2. An overview of **new features**, organized via Git tags.  
-3. Guidance on **how to review** only our modifications (via Git diffs between tags).  
-4. Instructions on **testing** and **deployment** scripts.  
+2. An overview of **new features** added to the protocol.  
+3. Instructions on **testing** and **deployment** scripts.  
+4. Detailed analysis of the **whitelist functionality** added in this version.
 
 Where possible, we have left original code and warnings intact to reduce diff size and make it clear exactly what changed.
 
 ---
 
-## 2. Repository & Tag Structure
+## 2. Audit Scope
+
+For this audit, we would like to prioritize the following areas:
+
+1. **Ethereum Deployment Configuration**
+   - Verification that the current Ethereum deployment is correctly configured
+   - Confirmation that all necessary contracts are deployed and properly initialized
+   - Validation that nothing is missing from the deployment that could impact security or functionality
+   - Review of parameter settings across all contracts to ensure they align with intended behavior
+   - Review ownership is set correctly to multi-sig address
+
+2. **Whitelist Functionality Security**
+   - Comprehensive review of the whitelist implementation to identify any potential vulnerabilities
+   - Assessment of role-based access control implementation
+   - Verification that whitelist bypass is not possible through any contract interactions
+   - Evaluation of the integration between CToken operations and whitelist verification
+
+These areas have been identified as critical to the security and proper functioning of the protocol in its production environment.
+
+---
+
+## 3. Repository & Branch Structure
 
 We forked Compound V2 from the official Compound Finance repository (https://github.com/compound-finance/compound-protocol) at branch `master`, commit `a3214f67b73310d547e00fc578e8355911c9d376`.
 
-We use **tags** to differentiate between the original code and our modifications:
+We use a simple branch and tag structure:
 
-1. **`v1.0`**  
+1. **`v1.0` Tag**  
    - Contains the unmodified Compound V2 code up to the **last commit** we forked from the official repository.  
    - This state is tagged so we can reference the exact upstream version.
 
-2. **`v-current-deployment`**  
-   - Based on `v1.0`, it includes the changes currently deployed in our environment.  
+2. **`main` Branch**  
+   - Contains all our modifications integrated into a single branch.
    - Main changes include:  
-     - Custom `SimplePriceOracle` (with Ownable functionality).  
-     - `CLac` native token contract.  
+     - **Whitelist functionality** for restricted minting of tokens.
      - Setting `compAddress` to `address(0)` (unused).  
-     - Adjusting `blocksPerYear` for 5-second block times.  
-     - Removing unused `GovernorBravoDelegateG2.sol`.  
-     - New tests, deployment scripts, and configuration for these modifications.
-
-3. **`v-whitelist`**  
-   - Contains additional changes related to **whitelisting** for restricted minting of `CLac` (and possibly other tokens).  
-   - Includes new tests, a deploy script for whitelist functionality, and necessary contract modifications.
-
-Additionally, the **`main` branch** now contains the latest version with all changes integrated.
-
+     - Adjusting `blocksPerYear` for 12-second block times to match ethereum block times.  
+     - New tests, deployment scripts, and configuration for all modifications.
 ---
 
-## 3. Changes Summary
+## 4. Changes Summary
 
-Below is a high-level summary of the modifications from the original Compound code (`v1.0`) to our deployment (`v-current-deployment`) and whitelist feature (`v-whitelist`):
+Below is a high-level summary of the modifications from the original Compound code (`v1.0`) to our current implementation (`main`):
 
-1. **Custom `SimplePriceOracle`**  
-   - Extended the original `SimplePriceOracle` with ownable functionality to control who can set prices.  
-   - Relevant commit: `4c4d05bf` (custom ownable `SimplePriceOracle`).
+1. **Whitelist Functionality**
+   - Added new whitelist contracts: `Whitelist.sol` and `WhitelistAccess.sol`.
+   - Integrated whitelist checks in CToken contracts via the `_checkWhitelist` modifier.
+   - Updated CToken interface to include whitelist-related functionality.
+   - Added scripts and tests for whitelist functionality.
 
-2. **`CLac` Native Token**  
-   - A new CToken wrapper for a native token (`LAC`), similar in structure to `CEther` and other cTokens, but adapted for our needs.  
-   - Relevant commit: `5f00af37` (add `CLac` native token).
+2. **Interest Rate Models**  
+   - Adjusted `blocksPerYear` to `2628000` for an approximate 12-second block time to match ethereum block times.  
 
-3. **Interest Rate Models**  
-   - Adjusted `blocksPerYear` to `6,307,200` for an approximate 5-second block time (vs. the original 2-second assumption).  
-   - Relevant commit: `e6946c05` (adjust IR model).
-
-4. **Unused `compAddress`**  
+3. **Unused `compAddress`**  
    - Set `compAddress` to `address(0)` since COMP distribution is not used in our deployment.  
-   - Relevant commit: `f8af1648`.
-
-### Whitelist Feature (in `v-whitelist` Tag)
-
-The **`v-whitelist`** tag introduces changes for enabling whitelist-based minting of `CLac` (and possibly other cTokens). Changes include:
-
-- New contract logic that checks a whitelist before allowing minting.
-- Added scripts and tests for whitelist functionality.
-
-Relevant commit: `d65930ef` (whitelist smart contract changes).
 
 ---
 
-## 4. How to Review the Changes
+## 5. How to Review the Changes
 
-To focus only on modifications within the `src/contracts` directory, we recommend comparing the following tags:
+The most significant changes in this implementation are the inclusion of the whitelist functionality. When reviewing the codebase, special attention should be given to:
 
-### Using GitHub Compare View
-
-1. Navigate to your repository.
-2. Use the “Compare” feature to view differences in the `src/contracts` directory between:
-   - **`v1.0`** and **`v-current-deployment`** for core deployment modifications.
-   - **`v-current-deployment`** and **`v-whitelist`** for whitelist-specific changes.
-
-### Using Local Git Diff
-
-Run the following commands to limit the diff to the `src/contracts` directory:
-
-```bash
-# For core deployment modifications
-git diff v1.0 v-current-deployment -- src/contracts
-
-# For whitelist modifications
-git diff v-current-deployment v-whitelist -- src/contracts
-```
-
-These diffs highlight only the changed or added lines. Using `--word-diff` or other diff tools can provide additional clarity.
+1. The implementation of whitelist checks in CToken contracts
+2. The role-based access control system in the Whitelist contract
+3. The integration between CToken operations and whitelist verification
 
 ---
 
-## 5. Warnings and Formatting
+## 6. Warnings and Formatting
 
-We intentionally **left most original warnings intact** to preserve upstream context and keep diffs minimal. Likewise, **the code is not auto-formatted** to match Compound’s original style, helping to distinguish changes from stylistic modifications.
+We intentionally **left most original warnings intact** to preserve upstream context and keep diffs minimal. Likewise, **the code is not auto-formatted** to match Compound's original style, helping to distinguish changes from stylistic modifications.
 
 - **Why?** This approach makes it easier to identify intentional changes versus reformatting or linting differences.
 - **Result:** You might see compiler warnings (e.g., about unused variables) that existed in the original code.
 
 ---
 
-## 6. Testing & Validation
+## 7. Testing & Validation
 
 We use **Foundry** (Forge, Anvil, etc.) to compile and test the project. The main tasks are:
 
@@ -130,11 +112,15 @@ We use **Foundry** (Forge, Anvil, etc.) to compile and test the project. The mai
    # or manually: forge test
    ```
 
-New tests have been added for the custom `SimplePriceOracle`, `CLac`, and the whitelist logic (in the `v-whitelist` tag).
+New tests have been added for the whitelist logic. Extensive testing for the whitelist functionality can be found in:
+
+- `test/unit/WhitelistTest.t.sol`: Tests for the `Whitelist` contract.
+- `test/unit/CTokenWhitelistTest.sol`: Tests for CToken integration with whitelist functionality.
+- `test/unit/CEtherTest.s.sol`: Tests for CEther with whitelist functionality.
 
 ---
 
-## 7. Deployment scritps
+## 8. Deployment Scripts
 
 Foundry scripts in the `script/` directory handle contract deployment:
 
@@ -144,10 +130,11 @@ Foundry scripts in the `script/` directory handle contract deployment:
 - **`DeployInterestRateModels.s.sol`**  
   Deploys interest rate models with the updated `blocksPerYear` parameter.
 
-- **`DeployCLac.s.sol`**  
-  Deploys the `CLac` contract.
+- **`DeployWhitelist.s.sol`**  
+  Deploys the `Whitelist` contract.
 
-- **`_setWhitelist(address)`** scripts (included in the `v-whitelist` tag).
+- **`UpgradeWhitelist.s.sol`**  
+  Upgrades an existing Whitelist proxy implementation.
 
 You can check the `Makefile` for tasks like `make deploy-capyfi-protocol` or run scripts via Forge:
 
@@ -159,69 +146,155 @@ Environment-specific data (e.g., RPC URLs, private keys) is stored in a `.env` f
 
 ---
 
-Below is an example of how you might format the LAchain production deployment addresses in markdown using tables:
+## 9. Whitelist Implementation Details
+
+The whitelist functionality adds permissioned access control to the minting of CTokens, restricting who can supply assets to the protocol. Below are the key components and modifications:
+
+### 9.1 Core Whitelist Components
+
+1. **`WhitelistAccess.sol`**
+   - Abstract contract defining the whitelist interface
+   - Provides two key functions:
+     - `isWhitelisted(address)`: Checks if an address is whitelisted
+     - `isActive()`: Determines if whitelist checks are enforced
+
+2. **`Whitelist.sol`**
+   - Implements the `WhitelistAccess` interface
+   - Uses OpenZeppelin's AccessControlEnumerableUpgradeable for role management
+   - Follows the UUPS upgradeability pattern for contract upgrades
+   - Defines two main roles:
+     - `ADMIN_ROLE`: Can manage the whitelist and upgrade the contract
+     - `WHITELISTED_ROLE`: Can interact with whitelisted functions
+   - Features an activation/deactivation toggle to enable/disable all whitelist checks
+
+### 9.2 CToken Integration
+
+1. **`CToken.sol` Modifications**
+   - Added a `whitelist` storage variable of type `WhitelistAccess`
+   - Implemented `_setWhitelist(WhitelistAccess)` function accessible only to the admin
+   - Added the `_checkWhitelist(address)` modifier to gated functions
+   - The modifier only enforces whitelist checks when a whitelist is set and active
+
+2. **`CEther.sol` and Other CToken Implementations**
+   - Applied the `_checkWhitelist` modifier to the `mint()` function and `receive()` function
+   - Implemented the whitelist check in `mintInternal()`
+
+
+### 9.3 Security Considerations
+
+1. **Admin Control**
+   - Whitelist admin has significant power over protocol access
+   - Admin can add/remove users from the whitelist and activate/deactivate the entire system
+   - Admin can upgrade the whitelist contract implementation
+
+2. **Upgradeability**
+   - Uses the UUPS proxy pattern for upgradeability
+   - Implements proper storage gaps and initializer functions
+   - Restricts upgrade capability to addresses with the `ADMIN_ROLE`
+
+3. **Whitelist Bypass Prevention**
+   - The `_checkWhitelist` modifier is carefully implemented to check both:
+     - If a whitelist contract exists (`address(whitelist) != address(0)`)
+     - If the whitelist is active (`whitelist.isActive()`)
+   - This ensures proper enforcement when needed while allowing disabling via either mechanism
+
+4. **Non-Breaking Integration**
+   - Whitelist checks only apply to minting operations
+   - Existing balances and redemptions are unaffected by whitelist changes
+   - Transfers between addresses work regardless of whitelist status
+
+5. **Flexible Activation**
+   - Whitelist can be disabled by setting it to `address(0)` or by calling `deactivate()`
+   - This provides two separate mechanisms for emergency disabling
 
 ---
-### 8. LAchain Production Deployment Addresses
+
+## 10. Deployment Verification
+
+When auditing the Ethereum deployment, the following aspects should be verified:
+
+1. **Contract Verification**
+   - All deployed contracts should be verified on Etherscan
+   - Implementation addresses for proxies should also be verified
+   - Contract parameters should match those in deployment scripts (scripts/capyfi/config/ProdConfig.sol)
+
+2. **Whitelist Configuration**
+   - Verify the whitelist is properly initialized
+   - Confirm the correct admin addresses have been assigned roles
+   - Check if the whitelist is active (default state is active)
+
+3. **Token Configuration**
+   - Verify all tokens use the "ca" prefix consistently
+   - Check collateral factors, interest rate models, and price oracle settings
+   - Ensure price feeds are correctly configured in the oracle
+
+4. **Access Control**
+   - Verify admin addresses are secure and controlled by the proper entities
+   - Check that the whitelist admin is properly configured
+
+5. **Upgrade Capability**
+   - Verify that upgrade functions are properly secured
+   - Ensure that implementation contracts are initialized to prevent attacks
+
+---
+
+## 11. Ethereum Deployment Addresses
+
+Below is the addressing scheme for the Ethereum deployment. Note that these addresses will be updated once the actual deployment is completed.
 
 #### Core 
 
-| Component    | Address                                         |
-|--------------|-------------------------------------------------|
-| **Unitroller**   | `0x123Abe3A273FDBCeC7fc0EBedc05AaeF4eE63060`   |
-| **Comptroller**  | `0xB45435f4d5Fa43C8Fd59199beA39D5A023D0d20c`   |
-| **Oracle**       | `0x4E07BDEec540D3a2318A91fAEe130E692506a360`   |
-| **Multisig**      | `0x8D3bdc2E35097B46Cd5Cc13808e47d79AF5FbB3C`   |
+| Component       | Address                                         |
+|-----------------|-------------------------------------------------|
+| **Unitroller**  | `0x0b9af1fd73885aD52680A1aeAa7A3f17AC702afA`                                         |
+| **Comptroller** | `0x00dc4965916e03A734190fA382633657c71f867E`                                         |
+| **Oracle**      | `0xfbA2712d3bbcf32c6E0178a21955b61FE1FF424A`                                         |
+| **Multisig**    | `0x6C15e4Bc44CC5674b1d7956D0e9596d2E509eD24`                                         |
+| **Whitelist**   | `0x4B3535047C2B193Bc0c95ED2EF435A6BA6Dc2609`                                         |
 
 #### Interest Rate Models
 
-| Model                       | Address                                         |
-|-----------------------------|-------------------------------------------------|
-| **iRM_UXD_Updateable**        | `0x5164Ebab89dE284b1b8f8839C6240B7f76d5B2D6`   |
-| **iRM_WETH_Updateable**       | `0x64bC091f97764f30c86A153254c8bfE0106a1746`   |
-| **iRM_LAC_Updateable**        | `0x53898cb3f79790a6F077e2D3f877011b1aeB553c`   |
-| **iRM_WBTC_Updateable**       | `0xb92fBb1FAa5ff3213Afb02B881eF30Ca4c2109fC`   |
-| **iRM_USDT_Updateable**       | `0x021097EB068De295CDB6829960bb92643FB23653`   |
-| **iRM_USDC_Updateable**       | `0xD6f850Cf3688f2423bd004cd06c998db2CE49423`   |
+| Model                       | Address                                   |
+|-----------------------------|-------------------------------------------|
+| **iRM_UXD_Updateable**      | `0xf5FA0EA9C6b7bE2da713F8BDec9D35AAE289E5c0`                                   |
+| **iRM_WETH_Updateable**     | `0x03c1cF154d621E0Fd7e2b88be3aE60CCf07Aca31`                                   |
+| **iRM_LAC_Updateable**      | `0x254FCeeece1893c0A55bC7cF8A8a1C21cB05C29C`                                   |
+| **iRM_WBTC_Updateable**     | `0xcA142dA9286D37211e7e04FEc59D1de5de86EF33`                                   |
+| **iRM_USDT_Updateable**     | `0x5BeA6bE1DCcD0b5066842d42852e6302d7f668e8`                                   |
+| **iRM_USDC_Updateable**     | `0xa6b02274f7B017C96d570bc2693119c90533E9c3`                                   |
 
 #### cTokens
 
-| cToken  | Address                                         |
-|---------|-------------------------------------------------|
-| **cUXD**    | `0x8A3e793Ea2120A615dA2119b03CA015ceE59DB5c`   |
-| **cWETH**   | `0xe06651160F514b8a6bA65f83f07dEca2889b3C46`   |
-| **cLAC**    | `0x465ebFCeB3953e2922B686F2B4006173664D16cE`   |
-| **cWBTC**   | `0x694C3940B4680504a82d6c30E64377B0D2e9d251`   |
-| **cUSDT**   | `0x87153302A2b8B2dCf29642D149F5C88C73ee4bf6`   |
-| **cUSDC**   | `0x08dfCC0eE2659d131bb82e4f15e15513F643063E`   |
+| cToken    | Address                                   |
+|-----------|-------------------------------------------|
+| **caUXD** | `0x98Ac8AC56d833bD69d34F909Ac15226772FAc9aa`                                   |
+| **caETH** | `0xbaA6bc4E24686d710B9318B49b0Bb16ec7C46bFA`                                   |
+| **caLAC** | `0x0568F6cb5A0E84FACa107D02f81ddEB1803f3B50`                                   |
+| **caWBTC**| `0xDa5928d59ECE82808Af2cbBE4f2872FeA8E12CD6`                                   |
+| **caUSDT**| `0x0f864A3e50D1070adDE5100fd848446C0567362B`                                   |
+| **caUSDC**| `0xc3aD34De18B59A24BD0877e454Fb924181F09C8f`                                   |
 
 #### Underlying Tokens
 
-| Token          | Address                                         |
-|----------------|-------------------------------------------------|
-| **uxd**            | `0xDe09E74d4888Bc4e65F589e8c13Bce9F71DdF4c7`   |
-| **weth**           | `0x42C8C9C0f0A98720dACdaeaC0C319cb272b00d7E`   |
-| **wbtc**           | `0xf54B8cb8eeEe3823A55dDDF5540ceADdf9724626`   |
-| **usdt**           | `0x7dC8b9e3B083C26C68f0B124cA923AaEc7FBee39`   |
-| **usdc**           | `0x51115241c7b8361EeE88D8610f71d0A92cee5323`   |
-
-#### Other 
-
-| Contract          | Address                                         |
-|----------------|-------------------------------------------------|
-| **CompoundLens**    | `0xCec7aa3C3f724f03E42AE095C5A294c7194c23e2`   |
-| **Maximillion**     | `0x548a18e267E9e74Eb5F95b86a950484D3DA8febb`   |
+| Token      | Address                                   |
+|------------|-------------------------------------------|
+| **uxd**    | `0x0f6011F7DBC40c17EcE894b1147f4ecfA712b600`                                   |
+| **lac**    | `0x0Df3a853e4B604fC2ac0881E9Dc92db27fF7f51b`                                   |
+| **wbtc**   | `0x2260FAC5E5542a773Aa44fBCfeDf7C193bc2C599`                                   |
+| **usdt**   | `0xdAC17F958D2ee523a2206206994597C13D831ec7`                                   |
+| **usdc**   | `0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48`                                   |
 
 ---
 
-## 9. Conclusion
+## 12. Conclusion
 
 **Key Points**:
 
 1. We forked the final commit of **Compound V2** into **`v1.0`**.  
-2. **`v-current-deployment`** adds critical changes for our environment.  
-3. **`v-whitelist`** introduces whitelist-specific modifications.  
-4. All changes can be audited by simply diffing these tags.  
-5. The **`main` branch** now contains the latest version with all modifications integrated.
+2. The **`main` branch** contains all our modifications including:
+   - Core protocol adjustments for our environment
+   - Whitelist functionality to control who can mint tokens
 
-```
+**Audit Priorities**:
+1. **Ethereum Deployment Configuration** - Careful review of the deployment setup, parameters, and initialization to ensure nothing is misconfigured or missing.
+2. **Whitelist Security** - Thorough examination of the whitelist functionality to verify its security, resistance to bypass attempts, and proper integration with the rest of the protocol.

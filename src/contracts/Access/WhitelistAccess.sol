@@ -14,4 +14,10 @@ abstract contract WhitelistAccess {
       * @return Boolean indicating if the address is whitelisted
       */
     function isWhitelisted(address account) external view virtual returns (bool);
+
+    /**
+      * @notice function to check if the whitelist is active
+      * @return Boolean indicating if the whitelist is active and should be enforced
+      */
+    function isActive() external view virtual returns (bool);
 }

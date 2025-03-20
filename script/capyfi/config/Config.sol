@@ -25,16 +25,17 @@ abstract contract Config {
         address usdt;
         address usdc;
         address mockUnderlying;
+        address lac;
     }
 
     struct DeployedCTokens {
-        address cUXD;
-        address cWETH;
-        address cLAC;
-        address cWBTC;
-        address cUSDT;
-        address cUSDC;
-        address cMOCK;
+        address caUXD;
+        address caWETH;
+        address caLAC;
+        address caWBTC;
+        address caUSDT;
+        address caUSDC;
+        address caMOCK;
     }
 
     enum InterestRateModelType {
@@ -61,7 +62,8 @@ abstract contract Config {
         CErc20Delegator,
         CErc20,
         CLAC,
-        CTokenMock
+        CTokenMock,
+        CEther
     }
 
     struct CTokenArgs {
@@ -90,10 +92,17 @@ abstract contract Config {
         uint8 decimals;
     }
 
+    struct chainlinkOracleConfig {
+        uint8 underlyingAssetDecimals;
+        address priceFeed;
+        uint256 fixedPrice;
+    }
+
     struct CtokenConfig {
         uint256 collateralFactor;
         uint256 underlyingPrice;
         uint256 reserveFactor;
+        chainlinkOracleConfig chainlinkOracleConfig;
     }
 
     function getInterestRateModels() public virtual returns (CInterestRateModel[] memory);

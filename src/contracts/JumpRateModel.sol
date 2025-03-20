@@ -13,9 +13,9 @@ contract JumpRateModel is InterestRateModel {
     uint256 private constant BASE = 1e18;
 
     /**
-     * @notice The approximate number of blocks per year that is assumed by the interest rate model (assuming 5s blocks)
+     * @notice The approximate number of blocks per year that is assumed by the interest rate model (assuming 12s blocks)
      */
-    uint public constant blocksPerYear = 6307200;
+    uint public constant blocksPerYear = 2628000;
 
     /**
      * @notice The multiplier of utilization rate that gives the slope of the interest rate
