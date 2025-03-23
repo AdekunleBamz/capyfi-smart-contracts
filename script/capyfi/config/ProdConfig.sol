@@ -141,7 +141,7 @@ contract ProdConfig is Config {
                     implementation: 0x0000000000000000000000000000000000000000
                 }),
                 config: CtokenConfig({
-                    collateralFactor: 0.75e18,
+                    collateralFactor: 0.5e18,
                     underlyingPrice: 11_548_500_000_000_000,
                     reserveFactor: 0.5e18,
                     chainlinkOracleConfig: chainlinkOracleConfig({
@@ -168,7 +168,7 @@ contract ProdConfig is Config {
                     implementation: 0x0000000000000000000000000000000000000000
                 }),
                 config: CtokenConfig({
-                    collateralFactor: 0.825e18,
+                    collateralFactor: 0.8e18,
                     underlyingPrice: 2_654_640_000_000_000_000_000,
                     reserveFactor: 0.1e18,
                     chainlinkOracleConfig: chainlinkOracleConfig({
@@ -195,7 +195,7 @@ contract ProdConfig is Config {
                     implementation: 0x0000000000000000000000000000000000000000
                 }),
                 config: CtokenConfig({
-                    collateralFactor: 0.7e18,
+                    collateralFactor: 0.8e18,
                     underlyingPrice: 969_166_300_000_000_000_000_000_000_000_000,
                     reserveFactor: 0.1e18,
                     chainlinkOracleConfig: chainlinkOracleConfig({
