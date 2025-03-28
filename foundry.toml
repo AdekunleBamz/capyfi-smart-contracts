@@ -7,6 +7,12 @@ ignored_warnings_from = ["src/contracts"]
 optimizer = true
 optimizer_runs = 200
 
+[invariant]
+runs = 256
+depth = 64
+fail_on_revert = true
+
+
 [rpc_endpoints]
 lachain = "${LACHAIN_RPC_URL}"
 latestnet = "${LATESTNET_RPC_URL}"

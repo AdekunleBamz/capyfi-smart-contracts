@@ -172,4 +172,104 @@ contract WhitelistTest is CapyfiBaseTest {
         // Now user1 should be an admin
         assertTrue(whitelist.isAdmin(user1), "User1 should be admin after granting role");
     }
+
+    function testRemovingAndRestoringAdminRole() public {
+        // This test verifies what happens when an admin removes their ADMIN_ROLE
+        
+        // First, verify admin is currently the only admin with the role
+        uint256 adminCount = whitelist.getRoleMemberCount(whitelist.ADMIN_ROLE());
+        assertEq(adminCount, 1, "There should be exactly one admin initially");
+        
+        // First, let's add another admin so we can test behavior
+        vm.prank(admin);
+        whitelist.addAdmin(user1);
+        
+        // Verify we now have two admins
+        adminCount = whitelist.getRoleMemberCount(whitelist.ADMIN_ROLE());
+        assertEq(adminCount, 2, "Admin count should be 2 after adding user1");
+        
+        // Admin removes their own ADMIN_ROLE
+        vm.prank(admin);
+        whitelist.removeAdmin(admin);
+        
+        // Verify the admin count is now 1
+        adminCount = whitelist.getRoleMemberCount(whitelist.ADMIN_ROLE());
+        assertEq(adminCount, 1, "Admin count should be 1 after admin removes their role");
+        assertFalse(whitelist.isAdmin(admin), "Admin should no longer have ADMIN_ROLE");
+        assertTrue(whitelist.isAdmin(user1), "User1 should still have ADMIN_ROLE");
+        
+        // Admin still has DEFAULT_ADMIN_ROLE but cannot directly add themselves as ADMIN
+        assertTrue(whitelist.hasRole(whitelist.DEFAULT_ADMIN_ROLE(), admin), "Admin should still have DEFAULT_ADMIN_ROLE");
+        
+        // The other admin (user1) can add the original admin back
+        vm.prank(user1);
+        whitelist.addAdmin(admin);
+        
+        // Now the original admin should have ADMIN_ROLE again
+        assertTrue(whitelist.isAdmin(admin), "Admin should have ADMIN_ROLE again after user1 adds them");
+    }
+
+    function testRevertWhenNonAdminAttemptsUpgrade() public {
+        // Create a new implementation for the upgrade attempt
+        Whitelist newImplementation = new Whitelist();
+        
+        // Non-admin attempts to upgrade
+        address nonAdmin = address(0x3);
+        
+        vm.prank(nonAdmin);
+        // The UUPSUpgradeable uses _authorizeUpgrade with onlyRole(ADMIN_ROLE) modifier
+        // When called through upgradeTo, it will revert with the AccessControl error
+        vm.expectRevert("AccessControl: account 0x0000000000000000000000000000000000000003 is missing role 0xa49807205ce4d355092ef5a8a18f56e8913cf4a201fbe287825b095693c21775");
+        whitelist.upgradeTo(address(newImplementation));
+    }
+
+    /// @notice Tests that the onlyWhitelisted modifier properly restricts access
+    function testOnlyWhitelistedModifier() public {
+        // Deploy WhitelistTester contract with correct initialization
+        WhitelistTester tester = new WhitelistTester();
+        
+        // Initialize via constructor
+        bytes memory initData = abi.encodeWithSelector(
+            Whitelist.initialize.selector,
+            admin
+        );
+        ERC1967Proxy proxy = new ERC1967Proxy(
+            address(tester),
+            initData
+        );
+        tester = WhitelistTester(address(proxy));
+        
+        // Initially user1 is not whitelisted, attempt to call restricted function
+        vm.prank(user1);
+        vm.expectRevert("WhitelistAccess: caller does not have the WHITELISTED_ROLE role");
+        tester.restrictedFunction();
+        
+        // Add user1 to whitelist
+        vm.prank(admin);
+        tester.addWhitelisted(user1);
+        
+        // User1 should now be able to call the restricted function
+        vm.prank(user1);
+        tester.restrictedFunction();
+        assertTrue(tester.functionCalled(), "Function should have been called successfully");
+        
+        // Remove user1 from whitelist
+        vm.prank(admin);
+        tester.removeWhitelisted(user1);
+        
+        // User1 should no longer be able to call the restricted function
+        vm.prank(user1);
+        vm.expectRevert("WhitelistAccess: caller does not have the WHITELISTED_ROLE role");
+        tester.restrictedFunction();
+    }
+}
+
+/// @notice Contract that inherits from Whitelist to test the onlyWhitelisted modifier
+contract WhitelistTester is Whitelist {
+    bool public functionCalled;
+    
+    /// @notice Function that uses the onlyWhitelisted modifier from Whitelist
+    function restrictedFunction() external onlyWhitelisted {
+        functionCalled = true;
+    }
 }

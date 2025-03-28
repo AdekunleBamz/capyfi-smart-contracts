@@ -533,4 +533,48 @@ contract CTokenWhitelistTest is CapyfiBaseTest {
         // Verify whitelist is still active
         assertTrue(whitelist.isActive(), "Whitelist should still be active");
     }
+
+    function testWhitelistIsInactiveButExists() public {
+        // Set up the whitelist
+        vm.prank(admin);
+        cToken._setWhitelist(whitelist);
+        
+        // Deactivate whitelist but keep it set
+        vm.prank(admin);
+        whitelist.deactivate();
+        
+        // Verify whitelist is inactive
+        assertFalse(whitelist.isActive(), "Whitelist should be inactive");
+        
+        // Mint should work for anyone when whitelist is inactive
+        address nonWhitelisted = address(0x123);
+        
+        // First, transfer some tokens to the non-whitelisted address
+        vm.prank(admin);
+        mockERC20.mint(nonWhitelisted, 5 ether);
+        
+        // Now try to mint with the non-whitelisted address
+        vm.startPrank(nonWhitelisted);
+        mockERC20.approve(address(cToken), 2 ether);
+        uint256 beforeBalance = cToken.balanceOf(nonWhitelisted);
+        
+        // This should succeed because whitelist is inactive
+        cToken.mint(2 ether);
+        
+        // Verify operation succeeded
+        uint256 afterBalance = cToken.balanceOf(nonWhitelisted);
+        assertGt(afterBalance, beforeBalance, "Balance should increase after minting with inactive whitelist");
+        
+        // Additional verification: Try re-activating whitelist and confirm restrictions are back
+        vm.stopPrank();
+        vm.prank(admin);
+        whitelist.activate();
+        
+        // Now minting should fail
+        vm.startPrank(nonWhitelisted);
+        mockERC20.approve(address(cToken), 1 ether);
+        vm.expectRevert("WhitelistAccess: not whitelisted");
+        cToken.mint(1 ether);
+        vm.stopPrank();
+    }
 } 
