@@ -150,7 +150,59 @@ Environment-specific data (e.g., RPC URLs, private keys) is stored in a `.env` f
 
 The whitelist functionality adds permissioned access control to the minting of CTokens, restricting who can supply assets to the protocol. Below are the key components and modifications:
 
-### 9.1 Core Whitelist Components
+### 9.1 Whitelist Functionality Audit Scope
+
+#### Overview
+The whitelist feature restricts who can mint cTokens in the Capyfi protocol, allowing controlled access to the lending platform while maintaining unrestricted token transfers and redemptions.
+
+#### Key Files and Lines
+
+##### New Contracts
+1. **WhitelistAccess.sol** - Interface for whitelist checks
+   - Lines 7-23: Core interface definition with `isWhitelisted()` and `isActive()` methods
+
+2. **Whitelist.sol** - Main whitelist implementation with UUPS upgradeability
+   - Lines 16-18: Core role constants
+   - Lines 81-113: Methods for adding/removing addresses from whitelist
+   - Lines 57-77: Activation/deactivation controls
+
+##### Modified Contracts
+1. **CTokenInterfaces.sol**
+   - Line 116: Added `WhitelistAccess public whitelist` storage variable
+   - Line 210: Added `NewWhitelist` event
+   - Line 241: Added `_setWhitelist()` interface method
+
+2. **CToken.sol**
+   - Lines 1027-1049: Added `_setWhitelist()` implementation
+   - Lines 1181-1192: Added `_checkWhitelist` modifier
+   - Line 387: Applied whitelist check to `mintInternal()` with `_checkWhitelist(msg.sender)`
+
+3. **CErc20Delegator.sol**
+   - Lines 414-424: Added delegation for whitelist methods
+
+4. **CEther.sol**
+   - Lines 44 & 119: Redundant whitelist checks at user-facing entry points
+
+5. **ErrorReporter.sol**
+   - Line 128: Added `SetWhitelistAdminOwnerCheck()` error
+
+#### Security Boundaries
+
+1. **Whitelist Enforcement Points:**
+   - All minting operations are gated by whitelist checks in `mintInternal()`
+   - No restrictions on transfers, redemptions, or other operations
+
+2. **Admin Controls:**
+   - Whitelist can be activated/deactivated by admin
+   - Addresses can be added/removed from whitelist by admin
+   - Whitelist contract can be upgraded via UUPS pattern
+
+3. **Bypass Prevention:**
+   - Double validation: whitelist must exist (`address(whitelist) != address(0)`) and be active (`whitelist.isActive()`)
+   - All entry points to minting funnel through `mintInternal()` with whitelist checks
+
+
+### 9.2 Core Whitelist Components
 
 1. **`WhitelistAccess.sol`**
    - Abstract contract defining the whitelist interface
@@ -167,20 +219,19 @@ The whitelist functionality adds permissioned access control to the minting of C
      - `WHITELISTED_ROLE`: Can interact with whitelisted functions
    - Features an activation/deactivation toggle to enable/disable all whitelist checks
 
-### 9.2 CToken Integration
+### 9.3 CToken Integration
 
 1. **`CToken.sol` Modifications**
    - Added a `whitelist` storage variable of type `WhitelistAccess`
    - Implemented `_setWhitelist(WhitelistAccess)` function accessible only to the admin
-   - Added the `_checkWhitelist(address)` modifier to gated functions
-   - The modifier only enforces whitelist checks when a whitelist is set and active
+   - Added the `_checkWhitelist(address)` modifier to `mintInternal()` which serves as the central entry point for all minting operations
 
-2. **`CEther.sol` and Other CToken Implementations**
-   - Applied the `_checkWhitelist` modifier to the `mint()` function and `receive()` function
-   - Implemented the whitelist check in `mintInternal()`
+2. **Simplified Implementation**
+   - Whitelist checks are performed once at the `mintInternal()` level
+   - This avoids redundant checks and reduces gas costs
+   - Ensures consistent whitelist enforcement across all entry points
 
-
-### 9.3 Security Considerations
+### 9.4 Security Considerations
 
 1. **Admin Control**
    - Whitelist admin has significant power over protocol access
