@@ -234,7 +234,7 @@ contract HelperConfig is CodeConstants, Script {
             }),
             cTokens: Config.DeployedCTokens({
                 caUXD: 0x98Ac8AC56d833bD69d34F909Ac15226772FAc9aa,
-                caWETH: 0xbaA6bc4E24686d710B9318B49b0Bb16ec7C46bFA,
+                caWETH: 0x37DE57183491Fa9745d8Fa5DCd950f0c3a4645c9,
                 caLAC: 0x0568F6cb5A0E84FACa107D02f81ddEB1803f3B50,
                 caWBTC: 0xDa5928d59ECE82808Af2cbBE4f2872FeA8E12CD6,
                 caUSDT: 0x0f864A3e50D1070adDE5100fd848446C0567362B,
