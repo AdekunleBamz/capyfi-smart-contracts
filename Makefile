@@ -64,11 +64,11 @@ else ifeq ($(findstring --network lachain,$(ARGS)),--network lachain)
 	VERIFY_ARGS := --verify --chain-id 274 --verifier blockscout --verifier-url $(LACHAIN_VERIFIER_URL) 
 
 else ifeq ($(findstring --network ethereum,$(ARGS)),--network ethereum)
-	NETWORK_ARGS := --rpc-url $(ETHEREUM_RPC_URL) --keystore $(KEYSTORE_PATH) --password $(KEYSTORE_PASSWORD) --broadcast --with-gas-price 650000000
+	NETWORK_ARGS := --rpc-url $(ETHEREUM_RPC_URL) --keystore $(KEYSTORE_PATH) --password $(KEYSTORE_PASSWORD) --broadcast --with-gas-price 1450000000
 	VERIFY_ARGS := --verify --chain-id 1 --verifier etherscan --etherscan-api-key $(ETHERSCAN_API_KEY)
 
 else ifeq ($(findstring --network sepolia,$(ARGS)),--network sepolia)
-	NETWORK_ARGS := --rpc-url $(SEPOLIA_RPC_URL) --keystore $(KEYSTORE_PATH) --password $(KEYSTORE_PASSWORD) --broadcast --with-gas-price 27000000000
+	NETWORK_ARGS := --rpc-url $(SEPOLIA_RPC_URL) --keystore $(KEYSTORE_PATH) --password $(KEYSTORE_PASSWORD) --broadcast --with-gas-price 10000000
 	VERIFY_ARGS := --verify --chain-id 11155111 --verifier etherscan --etherscan-api-key $(ETHERSCAN_API_KEY)
 
 else ifeq ($(findstring --network forked-ethereum,$(ARGS)),--network forked-ethereum)
@@ -195,6 +195,10 @@ set-reserve-factor:
 	fi
 	@echo "Setting reserve factor for token: $(TOKEN_SYMBOL)"
 	@forge script script/capyfi/setCTokenConfig/SetReserveFactor.s.sol:SetReserveFactor $(NETWORK_ARGS) $(VERIFY_ARGS) --sig "run(address,string)" $(WALLET_ADDRESS) $(TOKEN_SYMBOL)
+
+# Deploy Capyfi Aggregator V3
+deploy-capyfi-aggregator-v3:
+	@forge script script/capyfi/DeployCapyfiAggregatorV3.s.sol:DeployCapyfiAggregatorV3 $(NETWORK_ARGS) $(VERIFY_ARGS) --sig "run(address)" $(WALLET_ADDRESS)
 
 # Query Deployment State
 deploy-compound-lens:

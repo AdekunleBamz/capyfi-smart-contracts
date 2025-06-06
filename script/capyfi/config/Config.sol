@@ -105,9 +105,19 @@ abstract contract Config {
         chainlinkOracleConfig chainlinkOracleConfig;
     }
 
+    struct CapyfiAggregatorConfig {
+        string symbol;
+        string description;
+        uint8 decimals;
+        uint256 version;
+        int256 initialPrice;
+    }
+
     function getInterestRateModels() public virtual returns (CInterestRateModel[] memory);
 
     function getCTokens() public virtual returns (CTokenInfo[] memory);
 
     function getERC20s() public virtual returns (ERC20Args[] memory);
+
+    function getCapyfiAggregators() public virtual returns (CapyfiAggregatorConfig[] memory);
 }
