@@ -307,5 +307,28 @@ contract ProdConfig is Config {
 
         return erc20s;
     }
-}
 
+    function getCapyfiAggregators() public pure override returns (CapyfiAggregatorConfig[] memory) {
+        CapyfiAggregatorConfig[] memory aggregators = new CapyfiAggregatorConfig[](2);
+        
+        // UXD Aggregator Configuration
+        aggregators[0] = CapyfiAggregatorConfig({
+            symbol: "UXD",
+            description: "UXD/USD Price Feed",
+            decimals: 8,
+            version: 1,
+            initialPrice: 99962650  
+        });
+        
+        // LAC Aggregator Configuration  
+        aggregators[1] = CapyfiAggregatorConfig({
+            symbol: "LAC",
+            description: "LAC/USD Price Feed",
+            decimals: 8,
+            version: 1,
+            initialPrice: 1002300 
+        });
+        
+        return aggregators;
+    }
+}
