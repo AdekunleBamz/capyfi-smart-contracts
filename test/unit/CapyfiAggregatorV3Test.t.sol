@@ -167,15 +167,27 @@ contract CapyfiAggregatorV3Test is Test {
         assertEq(answeredInRound, 1);
     }
     
-    function testGetRoundDataInvalidRoundIdZero() public {
-        vm.expectRevert(abi.encodeWithSelector(CapyfiAggregatorV3.RoundNotFound.selector, uint80(0)));
-        aggregator.getRoundData(0);
+    function testGetRoundDataInvalidRoundIdZero() view public {
+        (uint80 roundId, int256 answer, uint256 startedAt, uint256 updatedAt, uint80 answeredInRound) = 
+            aggregator.getRoundData(0);
+        
+        assertEq(roundId, 0);
+        assertEq(answer, 0);
+        assertEq(startedAt, 0);
+        assertEq(updatedAt, 0);
+        assertEq(answeredInRound, 0);
     }
     
-    function testGetRoundDataInvalidRoundIdTooHigh() public {
+    function testGetRoundDataInvalidRoundIdTooHigh() view public {
         uint80 invalidRoundId = 999;
-        vm.expectRevert(abi.encodeWithSelector(CapyfiAggregatorV3.RoundNotFound.selector, invalidRoundId));
-        aggregator.getRoundData(invalidRoundId);
+        (uint80 roundId, int256 answer, uint256 startedAt, uint256 updatedAt, uint80 answeredInRound) = 
+            aggregator.getRoundData(invalidRoundId);
+        
+        assertEq(roundId, 0);
+        assertEq(answer, 0);
+        assertEq(startedAt, 0);
+        assertEq(updatedAt, 0);
+        assertEq(answeredInRound, 0);
     }
     
     function testLatestRoundData() public view {
@@ -292,15 +304,20 @@ contract CapyfiAggregatorV3Test is Test {
         aggregator.updateAnswer(price);
     }
     
-    function testFuzzGetRoundData(uint80 roundId) public {
+    function testFuzzGetRoundData(uint80 roundId) view public {
         // Test with current valid range (only round 1 exists initially)
         if (roundId == 1) {
             (uint80 returnedRoundId, int256 answer, , , ) = aggregator.getRoundData(roundId);
             assertEq(returnedRoundId, 1);
             assertEq(answer, INITIAL_PRICE);
         } else {
-            vm.expectRevert(abi.encodeWithSelector(CapyfiAggregatorV3.RoundNotFound.selector, roundId));
-            aggregator.getRoundData(roundId);
+            (uint80 returnedRoundId, int256 answer, uint256 startedAt, uint256 updatedAt, uint80 answeredInRound) = 
+                aggregator.getRoundData(roundId);
+            assertEq(returnedRoundId, 0);
+            assertEq(answer, 0);
+            assertEq(startedAt, 0);
+            assertEq(updatedAt, 0);
+            assertEq(answeredInRound, 0);
         }
     }
 
@@ -382,12 +399,9 @@ contract CapyfiAggregatorV3Test is Test {
         assertEq(aggregator.getAnswer(1), INITIAL_PRICE); // Old round still accessible
     }
     
-    function testGetAnswerInvalidRound() public {
-        vm.expectRevert(abi.encodeWithSelector(CapyfiAggregatorV3.RoundNotFound.selector, uint80(0)));
-        aggregator.getAnswer(0);
-        
-        vm.expectRevert(abi.encodeWithSelector(CapyfiAggregatorV3.RoundNotFound.selector, uint80(999)));
-        aggregator.getAnswer(999);
+    function testGetAnswerInvalidRound() view public {
+        assertEq(aggregator.getAnswer(0), 0);
+        assertEq(aggregator.getAnswer(999), 0);
     }
     
     function testGetTimestamp() public {
@@ -405,11 +419,8 @@ contract CapyfiAggregatorV3Test is Test {
         assertEq(timestamp2, block.timestamp);
     }
     
-    function testGetTimestampInvalidRound() public {
-        vm.expectRevert(abi.encodeWithSelector(CapyfiAggregatorV3.RoundNotFound.selector, uint80(0)));
-        aggregator.getTimestamp(0);
-        
-        vm.expectRevert(abi.encodeWithSelector(CapyfiAggregatorV3.RoundNotFound.selector, uint80(999)));
-        aggregator.getTimestamp(999);
+    function testGetTimestampInvalidRound() view public {
+        assertEq(aggregator.getTimestamp(0), 0);
+        assertEq(aggregator.getTimestamp(999), 0);
     }
 } 

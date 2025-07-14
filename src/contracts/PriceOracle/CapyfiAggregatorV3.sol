@@ -31,7 +31,6 @@ contract CapyfiAggregatorV3 is AggregatorV2V3Interface, Ownable2Step {
     error UnauthorizedCaller(address caller);
     error InvalidAddress(address addr);
     error InvalidPrice(int256 price);
-    error RoundNotFound(uint80 roundId);
     error NoRoundsAvailable();
 
     modifier onlyAuthorized() {
@@ -142,21 +141,29 @@ contract CapyfiAggregatorV3 is AggregatorV2V3Interface, Ownable2Step {
     }
 
     /**
-     * @notice Get the answer for a specific round
+     * @notice Get the answer for a specific round (Chainlink-compatible)
      * @param roundId The round ID to get the answer for
+     * @return answer The price, or 0 if round doesn't exist
      */
     function getAnswer(uint256 roundId) external view override returns (int256) {
-        if (roundId == 0 || roundId >= nextRoundId) revert RoundNotFound(uint80(roundId));
-        return rounds[uint80(roundId)].answer;
+        // Return 0 for invalid round IDs (like Chainlink)
+        if (roundId > type(uint80).max) return 0;
+        
+        RoundData memory round = rounds[uint80(roundId)];
+        return round.answer; // Returns 0 if round doesn't exist
     }
 
     /**
-     * @notice Get the timestamp for a specific round
+     * @notice Get the timestamp for a specific round (Chainlink-compatible)
      * @param roundId The round ID to get the timestamp for
+     * @return timestamp The timestamp, or 0 if round doesn't exist
      */
     function getTimestamp(uint256 roundId) external view override returns (uint256) {
-        if (roundId == 0 || roundId >= nextRoundId) revert RoundNotFound(uint80(roundId));
-        return rounds[uint80(roundId)].updatedAt;
+        // Return 0 for invalid round IDs (like Chainlink)
+        if (roundId > type(uint80).max) return 0;
+        
+        RoundData memory round = rounds[uint80(roundId)];
+        return round.updatedAt; // Returns 0 if round doesn't exist
     }
 
     // AggregatorV3Interface implementation
@@ -198,9 +205,9 @@ contract CapyfiAggregatorV3 is AggregatorV2V3Interface, Ownable2Step {
             uint80
         ) 
     {
-        if (roundId == 0 || roundId >= nextRoundId) revert RoundNotFound(roundId);
-        
         RoundData memory round = rounds[roundId];
+        
+        // Return zeros for non-existent rounds (like Chainlink)
         return (
             round.roundId,
             round.answer,
