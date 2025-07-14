@@ -76,8 +76,9 @@ contract CEtherTest is CapyfiBaseTest {
         cEther._setWhitelist(whitelist);
 
         // admin (as an ADMIN) adds user1
-        vm.prank(admin);
-        whitelist.addWhitelisted(user1);
+        vm.startPrank(admin);
+        whitelist.grantRole(whitelist.WHITELISTED_ROLE(), user1);
+        vm.stopPrank();
 
         // user1 is now whitelisted and can mint
         vm.prank(user1);
@@ -111,8 +112,9 @@ contract CEtherTest is CapyfiBaseTest {
         cEther._setWhitelist(whitelist);
 
         // add user1 to the whitelist
-        vm.prank(admin);
-        whitelist.addWhitelisted(user1);
+        vm.startPrank(admin);
+        whitelist.grantRole(whitelist.WHITELISTED_ROLE(), user1);
+        vm.stopPrank();
 
         // user1 sends ETH directly to cEther => should succeed
         vm.prank(user1);
@@ -132,7 +134,7 @@ contract CEtherTest is CapyfiBaseTest {
         vm.startPrank(admin);
         cEther._setWhitelist(whitelist);
         // user1 is whitelisted
-        whitelist.addWhitelisted(user1);
+        whitelist.grantRole(whitelist.WHITELISTED_ROLE(), user1);
         vm.stopPrank();
 
         // user1 can mint
@@ -162,7 +164,7 @@ contract CEtherTest is CapyfiBaseTest {
         Whitelist secondList = Whitelist(address(whitelistProxy));
         
         // secondList only whitelists user2, not user1
-        secondList.addWhitelisted(user2);
+        secondList.grantRole(secondList.WHITELISTED_ROLE(), user2);
 
         // Step 2: Admin changes the cEther's whitelist to secondList
         cEther._setWhitelist(secondList);
@@ -206,7 +208,7 @@ contract CEtherTest is CapyfiBaseTest {
         // Admin sets up whitelist and adds user1
         vm.startPrank(admin);
         cEther._setWhitelist(whitelist);
-        whitelist.addWhitelisted(user1);
+        whitelist.grantRole(whitelist.WHITELISTED_ROLE(), user1);
         vm.stopPrank();
         
         // user1 can mint

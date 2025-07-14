@@ -83,7 +83,7 @@ To test locally:
 
 This fork adds whitelist functionality to the Compound protocol, allowing for controlled access to token minting operations. The whitelist implementation:
 
-- Uses role-based access control with ADMIN_ROLE and WHITELISTED_ROLE
+- Uses role-based access control with DEFAULT_ADMIN_ROLE and WHITELISTED_ROLE
 - Follows the UUPS upgradeability pattern
 - Integrates with CToken contracts to restrict minting operations
 - Can be activated/deactivated by admins

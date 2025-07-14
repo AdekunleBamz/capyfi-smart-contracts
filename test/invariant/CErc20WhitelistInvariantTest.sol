@@ -78,12 +78,13 @@ contract CErc20WhitelistHandler is Test {
      * @notice Adds a random user to the whitelist (admin only)
      * @param userIndex Index of the user to add, will be bounded to valid range
      */
-    function addToWhitelist(uint256 userIndex) public {
+    function addWhitelisted(uint256 userIndex) public {
         userIndex = bound(userIndex, 0, regularUsers.length - 1);
         address user = regularUsers[userIndex];
         
-        vm.prank(admin);
-        whitelist.addWhitelisted(user);
+        vm.startPrank(admin);
+        whitelist.grantRole(whitelist.WHITELISTED_ROLE(), user);
+        vm.stopPrank();
         
         emit UserAddedToWhitelist(user);
     }
@@ -92,12 +93,13 @@ contract CErc20WhitelistHandler is Test {
      * @notice Removes a random user from the whitelist (admin only)
      * @param userIndex Index of the user to remove, will be bounded to valid range
      */
-    function removeFromWhitelist(uint256 userIndex) public {
+    function removeWhitelisted(uint256 userIndex) public {
         userIndex = bound(userIndex, 0, regularUsers.length - 1);
         address user = regularUsers[userIndex];
         
-        vm.prank(admin);
-        whitelist.removeWhitelisted(user);
+        vm.startPrank(admin);
+        whitelist.revokeRole(whitelist.WHITELISTED_ROLE(), user);
+        vm.stopPrank();
         
         emit UserRemovedFromWhitelist(user);
     }

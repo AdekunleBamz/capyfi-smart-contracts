@@ -61,28 +61,34 @@ contract WhitelistHandler is Test {
      * @notice Adds a random user to the whitelist (admin only)
      * @param userIndex Index of the user to add, will be bounded to valid range
      */
-    function addToWhitelist(uint256 userIndex) public {
+    function addWhitelisted(uint256 userIndex) public {
         userIndex = bound(userIndex, 0, regularUsers.length - 1);
         address user = regularUsers[userIndex];
         
-        vm.prank(admin);
-        whitelist.addWhitelisted(user);
+        vm.startPrank(admin);
+        whitelist.grantRole(whitelist.WHITELISTED_ROLE(), user);
+        vm.stopPrank();
         
-        emit UserAddedToWhitelist(user);
+        // Track action
+        hasTriedMint[user] = false; // Reset since status changed
+        hasTriedZeroMint[user] = false;
     }
     
     /**
      * @notice Removes a random user from the whitelist (admin only)
      * @param userIndex Index of the user to remove, will be bounded to valid range
      */
-    function removeFromWhitelist(uint256 userIndex) public {
+    function removeWhitelisted(uint256 userIndex) public {
         userIndex = bound(userIndex, 0, regularUsers.length - 1);
         address user = regularUsers[userIndex];
         
-        vm.prank(admin);
-        whitelist.removeWhitelisted(user);
+        vm.startPrank(admin);
+        whitelist.revokeRole(whitelist.WHITELISTED_ROLE(), user);
+        vm.stopPrank();
         
-        emit UserRemovedFromWhitelist(user);
+        // Track action
+        hasTriedMint[user] = false; // Reset since status changed
+        hasTriedZeroMint[user] = false;
     }
     
     /**
@@ -93,10 +99,9 @@ contract WhitelistHandler is Test {
         userIndex = bound(userIndex, 0, regularUsers.length - 1);
         address user = regularUsers[userIndex];
         
-        vm.prank(admin);
-        whitelist.addAdmin(user);
-        
-        emit AdminAdded(user);
+        vm.startPrank(admin);
+        whitelist.grantRole(whitelist.DEFAULT_ADMIN_ROLE(), user);
+        vm.stopPrank();
     }
     
     /**
@@ -107,11 +112,11 @@ contract WhitelistHandler is Test {
         userIndex = bound(userIndex, 0, regularUsers.length - 1);
         address user = regularUsers[userIndex];
         
-        if (user != admin) { // Don't remove initial admin
-            vm.prank(admin);
-            whitelist.removeAdmin(user);
-            
-            emit AdminRemoved(user);
+        // Only remove if not the original admin
+        if (user != admin) {
+            vm.startPrank(admin);
+            whitelist.revokeRole(whitelist.DEFAULT_ADMIN_ROLE(), user);
+            vm.stopPrank();
         }
     }
     
@@ -120,18 +125,18 @@ contract WhitelistHandler is Test {
      * @param actorIndex Index of the user attempting the action
      * @param targetIndex Index of the user they're trying to add
      */
-    function nonAdminAddToWhitelist(uint256 actorIndex, uint256 targetIndex) public {
+    function nonAdminAddWhitelisted(uint256 actorIndex, uint256 targetIndex) public {
         actorIndex = bound(actorIndex, 0, regularUsers.length - 1);
         targetIndex = bound(targetIndex, 0, regularUsers.length - 1);
         
         address actor = regularUsers[actorIndex];
         address target = regularUsers[targetIndex];
         
-        // Skip if the actor is actually an admin
+        // Only if actor is not an admin
         if (!whitelist.isAdmin(actor)) {
-            vm.prank(actor);
-            // This should revert, but we don't assert here - invariants will check
-            try whitelist.addWhitelisted(target) {} catch {}
+            vm.startPrank(actor);
+            try whitelist.grantRole(whitelist.WHITELISTED_ROLE(), target) {} catch {}
+            vm.stopPrank();
         }
     }
     
@@ -147,11 +152,11 @@ contract WhitelistHandler is Test {
         address actor = regularUsers[actorIndex];
         address target = regularUsers[targetIndex];
         
-        // Skip if the actor is actually an admin
+        // Only if actor is not an admin
         if (!whitelist.isAdmin(actor)) {
-            vm.prank(actor);
-            // This should revert, but we don't assert here - invariants will check
-            try whitelist.addAdmin(target) {} catch {}
+            vm.startPrank(actor);
+            try whitelist.grantRole(whitelist.DEFAULT_ADMIN_ROLE(), target) {} catch {}
+            vm.stopPrank();
         }
     }
     
@@ -298,7 +303,7 @@ contract WhitelistInvariantTest is Test {
     }
     
     /**
-     * @notice Verifies that only addresses with ADMIN_ROLE can add or remove whitelisted users
+     * @notice Verifies that only addresses with DEFAULT_ADMIN_ROLE can add or remove whitelisted users
      * @dev This invariant ensures the role-based access control is enforced correctly
      */
     function invariant_onlyAdminsCanModifyWhitelist() public view {
@@ -310,7 +315,7 @@ contract WhitelistInvariantTest is Test {
                 // The user should not have been able to add anyone to the whitelist
                 // This is already checked by the handler attempting and invariants
                 // validating the final state
-                assert(!whitelist.hasRole(whitelist.ADMIN_ROLE(), user));
+                assert(!whitelist.hasRole(whitelist.DEFAULT_ADMIN_ROLE(), user));
             }
         }
     }

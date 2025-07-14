@@ -25,7 +25,7 @@ contract UpgradeWhitelist is Script {
         
         // 2. Upgrade the proxy to the new implementation
         // Cast the proxy address to the Whitelist interface to call upgradeTo
-        // Note: Only addresses with ADMIN_ROLE can upgrade the contract
+        // Note: Only addresses with DEFAULT_ADMIN_ROLE can upgrade the contract
         Whitelist proxy = Whitelist(proxyAddress);
         proxy.upgradeTo(implementation);
         

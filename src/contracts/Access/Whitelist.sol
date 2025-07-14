@@ -16,8 +16,7 @@ contract Whitelist is
     UUPSUpgradeable,
     WhitelistAccess 
 {
-    // Constants
-    bytes32 public constant ADMIN_ROLE = keccak256("ADMIN_ROLE");
+    // Constants - WHITELISTED_ROLE 
     bytes32 public constant WHITELISTED_ROLE = keccak256("WHITELISTED_ROLE");
     
     // State variables
@@ -35,16 +34,15 @@ contract Whitelist is
     constructor() initializer {}
 
     /**
-     * @dev Initializer function, used instead of constructor for upgradeable contracts
-     * @param admin Address to be assigned admin roles
+     * @dev Initialize the contract
+     * @param admin The address of the admin who will be granted the DEFAULT_ADMIN_ROLE
      */
     function initialize(address admin) public initializer {
         __AccessControlEnumerable_init();
         __UUPSUpgradeable_init();
-
-        // Grant roles to the admin
+        
+        // Only grant DEFAULT_ADMIN_ROLE 
         _grantRole(DEFAULT_ADMIN_ROLE, admin);
-        _grantRole(ADMIN_ROLE, admin);
         
         // Set active state to true
         _active = true;
@@ -55,8 +53,8 @@ contract Whitelist is
      */
     modifier onlyAdmin() {
         require(
-            hasRole(ADMIN_ROLE, msg.sender),
-            "WhitelistAccess: caller does not have the ADMIN_ROLE"
+            hasRole(DEFAULT_ADMIN_ROLE, msg.sender),
+            "WhitelistAccess: caller does not have the DEFAULT_ADMIN_ROLE"
         );
         _;
     }
@@ -101,39 +99,6 @@ contract Whitelist is
     }
 
     // Public functions
-
-    /**
-     * @notice Add a new admin
-     * @param account Address to grant admin role to
-     */
-    function addAdmin(address account) public onlyAdmin {
-        _grantRole(ADMIN_ROLE, account);
-    }
-
-    /**
-     * @notice Remove an admin
-     * @param account Address to revoke admin role from
-     */
-    function removeAdmin(address account) public onlyAdmin {
-        _revokeRole(ADMIN_ROLE, account);
-    }
-
-    /**
-     * @notice Add an address to the whitelist
-     * @param account Address to whitelist
-     */
-    function addWhitelisted(address account) public onlyAdmin {
-        _grantRole(WHITELISTED_ROLE, account);
-    }
-
-    /**
-     * @notice Remove an address from the whitelist
-     * @param account Address to remove from whitelist
-     */
-    function removeWhitelisted(address account) public onlyAdmin {
-        _revokeRole(WHITELISTED_ROLE, account);
-    }
-
     /**
      * @notice Check if an account is whitelisted
      * @param account The address to check
@@ -149,7 +114,7 @@ contract Whitelist is
      * @return Boolean indicating if the address is an admin
      */
     function isAdmin(address account) public view returns (bool) {
-        return hasRole(ADMIN_ROLE, account);
+        return hasRole(DEFAULT_ADMIN_ROLE, account);
     }
 
     /**
@@ -157,7 +122,7 @@ contract Whitelist is
      * Called by {upgradeTo} and {upgradeToAndCall}.
      * @param newImplementation The address of the new implementation contract
      */
-    function _authorizeUpgrade(address newImplementation) internal override onlyRole(ADMIN_ROLE) {
+    function _authorizeUpgrade(address newImplementation) internal override onlyRole(DEFAULT_ADMIN_ROLE) {
         emit WhitelistUpgraded(newImplementation);
     }
 
