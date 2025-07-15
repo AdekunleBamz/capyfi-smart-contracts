@@ -22,24 +22,24 @@ contract Whitelist is
     // State variables
     bool private _active;
     
+    // Custom errors
+    error WhitelistAlreadyActive();
+    error WhitelistAlreadyInactive();
+    
     // Events
     event WhitelistActivated(address admin);
     event WhitelistDeactivated(address admin);
     event WhitelistUpgraded(address implementation);
 
-    /**
-     * @dev Prevent implementation contract from being initialized
-     */
     /// @custom:oz-upgrades-unsafe-allow constructor
     constructor() initializer {}
 
-    /**
-     * @dev Initialize the contract
-     * @param admin The address of the admin who will be granted the DEFAULT_ADMIN_ROLE
-     */
     function initialize(address admin) public initializer {
         __AccessControlEnumerable_init();
         __UUPSUpgradeable_init();
+
+        // Set DEFAULT_ADMIN_ROLE as the admin role for WHITELISTED_ROLE
+        _setRoleAdmin(WHITELISTED_ROLE, DEFAULT_ADMIN_ROLE);
         
         // Only grant DEFAULT_ADMIN_ROLE 
         _grantRole(DEFAULT_ADMIN_ROLE, admin);
@@ -85,6 +85,7 @@ contract Whitelist is
      * @dev Can only be called by an admin
      */
     function activate() external onlyAdmin {
+        if (_active) revert WhitelistAlreadyActive();
         _active = true;
         emit WhitelistActivated(msg.sender);
     }
@@ -94,6 +95,7 @@ contract Whitelist is
      * @dev Can only be called by an admin
      */
     function deactivate() external onlyAdmin {
+        if (!_active) revert WhitelistAlreadyInactive();
         _active = false;
         emit WhitelistDeactivated(msg.sender);
     }

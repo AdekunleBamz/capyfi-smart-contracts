@@ -43,6 +43,8 @@ contract CapyfiAggregatorV3 is AggregatorV2V3Interface, Ownable2Step {
     error PriceOutOfBounds(int256 price, int256 min, int256 max);
     error InvalidBounds(int256 min, int256 max);
     error NoRoundsAvailable();
+    error AddressAlreadyAuthorized(address addr);
+    error AddressNotAuthorized(address addr);
 
     modifier onlyAuthorized() {
         if (msg.sender != owner() && !authorizedAddresses[msg.sender]) {
@@ -83,6 +85,7 @@ contract CapyfiAggregatorV3 is AggregatorV2V3Interface, Ownable2Step {
      */
     function addAuthorizedAddress(address addr) external onlyOwner {
         if (addr == address(0)) revert InvalidAddress(addr);
+        if (authorizedAddresses[addr]) revert AddressAlreadyAuthorized(addr);
         authorizedAddresses[addr] = true;
         emit AuthorizedAddressAdded(addr);
     }
@@ -92,7 +95,8 @@ contract CapyfiAggregatorV3 is AggregatorV2V3Interface, Ownable2Step {
      * @param addr Address to remove authorization from
      */
     function removeAuthorizedAddress(address addr) external onlyOwner {
-        if (!authorizedAddresses[addr]) revert InvalidAddress(addr);
+        if (addr == address(0)) revert InvalidAddress(addr);
+        if (!authorizedAddresses[addr]) revert AddressNotAuthorized(addr);
         authorizedAddresses[addr] = false;
         emit AuthorizedAddressRemoved(addr);
     }
