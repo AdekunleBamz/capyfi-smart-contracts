@@ -5,6 +5,7 @@ import { Script } from "forge-std/Script.sol";
 import { ChainlinkPriceOracle } from "../../src/contracts/PriceOracle/ChainlinkPriceOracle.sol";
 import { PriceOracle } from "../../src/contracts/PriceOracle.sol";
 import { Comptroller } from "../../src/contracts/Comptroller.sol";
+import { ComptrollerErrorReporter } from "../../src/contracts/ErrorReporter.sol";
 import { console } from "forge-std/console.sol";
 import { HelperConfig } from "../HelperConfig.s.sol";
 
@@ -34,7 +35,8 @@ contract DeployChainlinkOracle is Script {
         if (networkConfig.unitroller != address(0)) {
             console.log("Setting price oracle in comptroller at:", networkConfig.unitroller);
             Comptroller comptroller = Comptroller(networkConfig.unitroller);
-            comptroller._setPriceOracle(PriceOracle(oracleAddress));
+            uint errorCode = comptroller._setPriceOracle(PriceOracle(oracleAddress));
+            require(errorCode == uint(ComptrollerErrorReporter.Error.NO_ERROR), "Failed to set price oracle");
             console.log("Price oracle updated in comptroller");
         }
         

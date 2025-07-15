@@ -4,6 +4,7 @@ pragma solidity ^0.8.10;
 import { Script } from "forge-std/Script.sol";
 import { CErc20Delegator } from "../../src/contracts/CErc20Delegator.sol";
 import { Comptroller } from "../../src/contracts/Comptroller.sol";
+import { ComptrollerErrorReporter } from "../../src/contracts/ErrorReporter.sol";
 import { SimplePriceOracle } from "../../src/contracts/SimplePriceOracle.sol";
 import { ChainlinkPriceOracle } from "../../src/contracts/PriceOracle/ChainlinkPriceOracle.sol";
 import { CToken } from "../../src/contracts/CToken.sol";
@@ -66,12 +67,14 @@ contract ConfigureCToken is Script {
      
         // 1. Support market in Comptroller
         Comptroller comptroller = Comptroller(unitrollerAddress);
-        comptroller._supportMarket(CToken(cTokenAddress));
+        uint errorCode = comptroller._supportMarket(CToken(cTokenAddress));
+        require(errorCode == uint(ComptrollerErrorReporter.Error.NO_ERROR), "Failed to support market");
         console.log("Market supported in Comptroller");
     
         // 2. Set collateral factor if applicable
         if (cTokenInfo.config.collateralFactor > 0) {
-            comptroller._setCollateralFactor(CToken(cTokenAddress), cTokenInfo.config.collateralFactor);
+            errorCode = comptroller._setCollateralFactor(CToken(cTokenAddress), cTokenInfo.config.collateralFactor);
+            require(errorCode == uint(ComptrollerErrorReporter.Error.NO_ERROR), "Failed to set collateral factor");
             console.log("Collateral factor set: %s", cTokenInfo.config.collateralFactor);
         } else {
             console.log("Skipping collateral factor (set to 0)");
