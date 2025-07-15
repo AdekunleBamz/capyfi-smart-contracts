@@ -17,6 +17,7 @@ contract Whitelist is
     WhitelistAccess 
 {
     // Constants - WHITELISTED_ROLE 
+    /// @dev Role identifier for addresses that have been whitelisted to access restricted functions
     bytes32 public constant WHITELISTED_ROLE = keccak256("WHITELISTED_ROLE");
     
     // State variables
@@ -27,8 +28,16 @@ contract Whitelist is
     error WhitelistAlreadyInactive();
     
     // Events
+    /// @dev Emitted when the whitelist is activated by an admin
+    /// @param admin The address of the admin who activated the whitelist
     event WhitelistActivated(address indexed admin);
+    
+    /// @dev Emitted when the whitelist is deactivated by an admin
+    /// @param admin The address of the admin who deactivated the whitelist
     event WhitelistDeactivated(address indexed admin);
+    
+    /// @dev Emitted when the contract implementation is upgraded
+    /// @param implementation The address of the new implementation contract
     event WhitelistUpgraded(address indexed implementation);
 
     /// @custom:oz-upgrades-unsafe-allow constructor
