@@ -27,9 +27,9 @@ contract Whitelist is
     error WhitelistAlreadyInactive();
     
     // Events
-    event WhitelistActivated(address admin);
-    event WhitelistDeactivated(address admin);
-    event WhitelistUpgraded(address implementation);
+    event WhitelistActivated(address indexed admin);
+    event WhitelistDeactivated(address indexed admin);
+    event WhitelistUpgraded(address indexed implementation);
 
     /// @custom:oz-upgrades-unsafe-allow constructor
     constructor() initializer {}
