@@ -29,6 +29,7 @@ contract CapyfiAggregatorV3 is AggregatorV2V3Interface, Ownable2Step {
     int256 public maxAnswer;
     bool public boundChecksEnabled;
     
+    /// @dev Mapping of addresses authorized to update price feeds, in addition to the owner
     mapping(address => bool) public authorizedAddresses;
 
     // Additional events for access control and bounds
