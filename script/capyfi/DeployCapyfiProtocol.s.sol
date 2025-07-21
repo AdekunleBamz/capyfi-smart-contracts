@@ -21,7 +21,8 @@ contract DeployCapyfiProtocol is Script {
         Comptroller comptroller = new Comptroller();
 
         // Set the unitroller as the comptroller's unitroller
-        unitroller._setPendingImplementation(address(comptroller));
+        uint errorCode = unitroller._setPendingImplementation(address(comptroller));
+        require(errorCode == uint(ComptrollerErrorReporter.Error.NO_ERROR), "Failed to set pending implementation");
         comptroller._become(unitroller);
         // Deploy the price oracle
         address priceOracle;
@@ -35,7 +36,7 @@ contract DeployCapyfiProtocol is Script {
         PriceOracle oracleInterface = PriceOracle(priceOracle);
 
         Comptroller uni = Comptroller(address(unitroller));
-        uint errorCode = uni._setPriceOracle(oracleInterface);
+        errorCode = uni._setPriceOracle(oracleInterface);
         require(errorCode == uint(ComptrollerErrorReporter.Error.NO_ERROR), "Failed to set price oracle");
 
         errorCode = uni._setCloseFactor(0.5e18); // set close factor
