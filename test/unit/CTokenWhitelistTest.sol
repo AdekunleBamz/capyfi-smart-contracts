@@ -439,7 +439,10 @@ contract CTokenWhitelistTest is CapyfiBaseTest {
         // Go back to first whitelist and activate it
         vm.startPrank(admin);
         cToken._setWhitelist(whitelist);
-        whitelist.activate();
+        // Only activate if not already active
+        if (!whitelist.isActive()) {
+            whitelist.activate();
+        }
         vm.stopPrank();
         
         // Check access is restored to original state

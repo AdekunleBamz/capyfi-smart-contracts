@@ -109,7 +109,7 @@ contract CapyfiAggregatorV3Test is Test {
     function testRemoveNonAuthorizedAddress() public {
         // Try to remove an address that was never authorized
         vm.prank(owner);
-        vm.expectRevert(abi.encodeWithSelector(CapyfiAggregatorV3.InvalidAddress.selector, unauthorizedUser));
+        vm.expectRevert(abi.encodeWithSelector(CapyfiAggregatorV3.AddressNotAuthorized.selector, unauthorizedUser));
         aggregator.removeAuthorizedAddress(unauthorizedUser);
     }
 
