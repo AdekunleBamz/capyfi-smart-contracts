@@ -215,7 +215,7 @@ The whitelist feature restricts who can mint cTokens in the Capyfi protocol, all
    - Uses OpenZeppelin's AccessControlEnumerableUpgradeable for role management
    - Follows the UUPS upgradeability pattern for contract upgrades
    - Defines two main roles:
-     - `ADMIN_ROLE`: Can manage the whitelist and upgrade the contract
+     - `DEFAULT_ADMIN_ROLE`: Can manage the whitelist and upgrade the contract
      - `WHITELISTED_ROLE`: Can interact with whitelisted functions
    - Features an activation/deactivation toggle to enable/disable all whitelist checks
 
@@ -241,7 +241,7 @@ The whitelist feature restricts who can mint cTokens in the Capyfi protocol, all
 2. **Upgradeability**
    - Uses the UUPS proxy pattern for upgradeability
    - Implements proper storage gaps and initializer functions
-   - Restricts upgrade capability to addresses with the `ADMIN_ROLE`
+   - Restricts upgrade capability to addresses with the `DEFAULT_ADMIN_ROLE`
 
 3. **Whitelist Bypass Prevention**
    - The `_checkWhitelist` modifier is carefully implemented to check both:

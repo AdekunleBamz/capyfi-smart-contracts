@@ -87,7 +87,7 @@ contract CTokenWhitelistTest is CapyfiBaseTest {
         assertEq(address(cToken.whitelist()), address(whitelist), "whitelist should be set to whitelist");
         
         // Add user1 to the whitelist
-        whitelist.addWhitelisted(user1);
+        whitelist.grantRole(whitelist.WHITELISTED_ROLE(), user1);
         vm.stopPrank();
         
         // Verify whitelist is active by default
@@ -161,12 +161,14 @@ contract CTokenWhitelistTest is CapyfiBaseTest {
         cToken._setWhitelist(whitelist);
         
         // Whitelist user1 in the first whitelist
-        vm.prank(admin);
-        whitelist.addWhitelisted(user1);
+        vm.startPrank(admin);
+        whitelist.grantRole(whitelist.WHITELISTED_ROLE(), user1);
+        vm.stopPrank();
         
         // Whitelist user2 in the second whitelist
-        vm.prank(admin);
-        secondWhitelist.addWhitelisted(user2);
+        vm.startPrank(admin);
+        secondWhitelist.grantRole(secondWhitelist.WHITELISTED_ROLE(), user2);
+        vm.stopPrank();
         
         // user1 can mint with first whitelist
         vm.startPrank(user1);
@@ -213,8 +215,9 @@ contract CTokenWhitelistTest is CapyfiBaseTest {
         vm.stopPrank();
         
         // Now whitelist user1
-        vm.prank(admin);
-        whitelist.addWhitelisted(user1);
+        vm.startPrank(admin);
+        whitelist.grantRole(whitelist.WHITELISTED_ROLE(), user1);
+        vm.stopPrank();
         
         // Mint should work now
         vm.startPrank(user1);
@@ -244,8 +247,9 @@ contract CTokenWhitelistTest is CapyfiBaseTest {
         cToken._setWhitelist(whitelist);
         
         // Add user1 to whitelist
-        vm.prank(admin);
-        whitelist.addWhitelisted(user1);
+        vm.startPrank(admin);
+        whitelist.grantRole(whitelist.WHITELISTED_ROLE(), user1);
+        vm.stopPrank();
         
         // User can mint
         vm.startPrank(user1);
@@ -255,8 +259,9 @@ contract CTokenWhitelistTest is CapyfiBaseTest {
         vm.stopPrank();
         
         // Remove user from whitelist
-        vm.prank(admin);
-        whitelist.removeWhitelisted(user1);
+        vm.startPrank(admin);
+        whitelist.revokeRole(whitelist.WHITELISTED_ROLE(), user1);
+        vm.stopPrank();
         
         // User can no longer mint
         vm.startPrank(user1);
@@ -270,24 +275,31 @@ contract CTokenWhitelistTest is CapyfiBaseTest {
     
     function testWhitelistAdminManagement() public {
         // Test adding a new admin
-        vm.prank(admin);
-        whitelist.addAdmin(user1);
+        vm.startPrank(admin);
+        whitelist.grantRole(whitelist.DEFAULT_ADMIN_ROLE(), user1);
+        vm.stopPrank();
         assertTrue(whitelist.isAdmin(user1), "user1 should be admin");
         
         // The new admin should be able to add whitelisted users
-        vm.prank(user1);
-        whitelist.addWhitelisted(user2);
+        vm.startPrank(user1);
+        whitelist.grantRole(whitelist.WHITELISTED_ROLE(), user2);
+        vm.stopPrank();
         assertTrue(whitelist.isWhitelisted(user2), "user2 should be whitelisted by new admin");
         
         // Test removing admin
-        vm.prank(admin);
-        whitelist.removeAdmin(user1);
+        vm.startPrank(admin);
+        whitelist.revokeRole(whitelist.DEFAULT_ADMIN_ROLE(), user1);
+        vm.stopPrank();
         assertFalse(whitelist.isAdmin(user1), "user1 should no longer be admin");
         
         // Former admin should no longer be able to add users
-        vm.prank(user1);
-        vm.expectRevert("WhitelistAccess: caller does not have the ADMIN_ROLE");
-        whitelist.addWhitelisted(attacker);
+        vm.startPrank(user1);
+        try whitelist.grantRole(whitelist.WHITELISTED_ROLE(), attacker) {
+            assert(false); // Should not succeed
+        } catch {
+            // Expected to revert
+        }
+        vm.stopPrank();
     }
     
     // ==================== INTERACTIONS WITH OTHER CTOKEN OPERATIONS ====================
@@ -372,12 +384,14 @@ contract CTokenWhitelistTest is CapyfiBaseTest {
         vm.prank(admin);
         cToken._setWhitelist(whitelist);
         
-        vm.prank(admin);
-        whitelist.addWhitelisted(user1);
+        vm.startPrank(admin);
+        whitelist.grantRole(whitelist.WHITELISTED_ROLE(), user1);
+        vm.stopPrank();
         
         // Set up second whitelist with user2
-        vm.prank(admin);
-        secondWhitelist.addWhitelisted(user2);
+        vm.startPrank(admin);
+        secondWhitelist.grantRole(secondWhitelist.WHITELISTED_ROLE(), user2);
+        vm.stopPrank();
         
         // Check user1 can mint and user2 cannot
         vm.startPrank(user1);
@@ -425,7 +439,10 @@ contract CTokenWhitelistTest is CapyfiBaseTest {
         // Go back to first whitelist and activate it
         vm.startPrank(admin);
         cToken._setWhitelist(whitelist);
-        whitelist.activate();
+        // Only activate if not already active
+        if (!whitelist.isActive()) {
+            whitelist.activate();
+        }
         vm.stopPrank();
         
         // Check access is restored to original state
@@ -445,7 +462,7 @@ contract CTokenWhitelistTest is CapyfiBaseTest {
         // Set up whitelist for cToken
         vm.startPrank(admin);
         cToken._setWhitelist(whitelist);
-        whitelist.addWhitelisted(user1);
+        whitelist.grantRole(whitelist.WHITELISTED_ROLE(), user1);
         vm.stopPrank();
         
         // Verify user1 can mint
@@ -480,7 +497,7 @@ contract CTokenWhitelistTest is CapyfiBaseTest {
         // 1. Set up initial whitelist and whitelisted user
         vm.startPrank(admin);
         cToken._setWhitelist(whitelist);
-        whitelist.addWhitelisted(user1);
+        whitelist.grantRole(whitelist.WHITELISTED_ROLE(), user1);
         vm.stopPrank();
         
         // 2. Verify non-whitelisted user can't mint
@@ -527,7 +544,7 @@ contract CTokenWhitelistTest is CapyfiBaseTest {
         
         // Non-admin attempts to deactivate
         vm.prank(attacker);
-        vm.expectRevert("WhitelistAccess: caller does not have the ADMIN_ROLE");
+        vm.expectRevert();
         whitelist.deactivate();
         
         // Verify whitelist is still active
@@ -536,12 +553,12 @@ contract CTokenWhitelistTest is CapyfiBaseTest {
 
     function testWhitelistIsInactiveButExists() public {
         // Set up the whitelist
-        vm.prank(admin);
+        vm.startPrank(admin);
         cToken._setWhitelist(whitelist);
         
         // Deactivate whitelist but keep it set
-        vm.prank(admin);
         whitelist.deactivate();
+        vm.stopPrank();
         
         // Verify whitelist is inactive
         assertFalse(whitelist.isActive(), "Whitelist should be inactive");
