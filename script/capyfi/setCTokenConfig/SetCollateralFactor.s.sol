@@ -3,6 +3,7 @@ pragma solidity ^0.8.10;
 
 import { Script } from "forge-std/Script.sol";
 import { Comptroller } from "../../../src/contracts/Comptroller.sol";
+import { ComptrollerErrorReporter } from "../../../src/contracts/ErrorReporter.sol";
 import { CToken } from "../../../src/contracts/CToken.sol";
 import { console } from "forge-std/console.sol";
 import { HelperConfig } from "../../HelperConfig.s.sol";
@@ -69,7 +70,8 @@ contract SetCollateralFactor is Script {
 
         // Set collateral factor in Comptroller
         Comptroller comptroller = Comptroller(unitrollerAddress);
-        comptroller._setCollateralFactor(CToken(cTokenAddress), cTokenInfo.config.collateralFactor);
+        uint errorCode = comptroller._setCollateralFactor(CToken(cTokenAddress), cTokenInfo.config.collateralFactor);
+        require(errorCode == uint(ComptrollerErrorReporter.Error.NO_ERROR), "Failed to set collateral factor");
         
         vm.stopBroadcast();
         console.log("Collateral factor successfully set for %s to %s!", tokenSymbol, cTokenInfo.config.collateralFactor);

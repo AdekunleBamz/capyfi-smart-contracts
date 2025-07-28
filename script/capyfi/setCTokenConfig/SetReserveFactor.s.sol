@@ -62,7 +62,8 @@ contract SetReserveFactor is Script {
         vm.startBroadcast(account);
 
         // Set reserve factor in cToken
-        CToken(cTokenAddress)._setReserveFactor(cTokenInfo.config.reserveFactor);
+        uint errorCode = CToken(cTokenAddress)._setReserveFactor(cTokenInfo.config.reserveFactor);
+        require(errorCode == 0, "Failed to set reserve factor"); // TokenErrorReporter.NO_ERROR = 0
         
         vm.stopBroadcast();
         console.log("Reserve factor successfully set for %s to %s!", tokenSymbol, cTokenInfo.config.reserveFactor);

@@ -3,6 +3,7 @@ pragma solidity ^0.8.10;
 
 import { Script } from "forge-std/Script.sol";
 import { Comptroller } from "../../../src/contracts/Comptroller.sol";
+import { ComptrollerErrorReporter } from "../../../src/contracts/ErrorReporter.sol";
 import { CToken } from "../../../src/contracts/CToken.sol";
 import { console } from "forge-std/console.sol";
 import { HelperConfig } from "../../HelperConfig.s.sol";
@@ -42,7 +43,8 @@ contract SupportMarket is Script {
 
         // Support market in Comptroller
         Comptroller comptroller = Comptroller(unitrollerAddress);
-        comptroller._supportMarket(CToken(cTokenAddress));
+        uint errorCode = comptroller._supportMarket(CToken(cTokenAddress));
+        require(errorCode == uint(ComptrollerErrorReporter.Error.NO_ERROR), "Failed to support market");
         
         vm.stopBroadcast();
         console.log("Market successfully supported in Comptroller for %s!", tokenSymbol);

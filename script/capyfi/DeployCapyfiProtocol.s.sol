@@ -4,6 +4,7 @@ pragma solidity ^0.8.10;
 import { Script } from "forge-std/Script.sol";
 import { Unitroller } from "../../src/contracts/Unitroller.sol";
 import { Comptroller } from "../../src/contracts/Comptroller.sol";
+import { ComptrollerErrorReporter } from "../../src/contracts/ErrorReporter.sol";
 import { PriceOracle } from "../../src/contracts/PriceOracle.sol";
 import { ChainlinkPriceOracle } from "../../src/contracts/PriceOracle/ChainlinkPriceOracle.sol";
 import { SimplePriceOracle } from "../../src/contracts/SimplePriceOracle.sol";
@@ -20,7 +21,8 @@ contract DeployCapyfiProtocol is Script {
         Comptroller comptroller = new Comptroller();
 
         // Set the unitroller as the comptroller's unitroller
-        unitroller._setPendingImplementation(address(comptroller));
+        uint errorCode = unitroller._setPendingImplementation(address(comptroller));
+        require(errorCode == uint(ComptrollerErrorReporter.Error.NO_ERROR), "Failed to set pending implementation");
         comptroller._become(unitroller);
         // Deploy the price oracle
         address priceOracle;
@@ -34,10 +36,14 @@ contract DeployCapyfiProtocol is Script {
         PriceOracle oracleInterface = PriceOracle(priceOracle);
 
         Comptroller uni = Comptroller(address(unitroller));
-        uni._setPriceOracle(oracleInterface);
+        errorCode = uni._setPriceOracle(oracleInterface);
+        require(errorCode == uint(ComptrollerErrorReporter.Error.NO_ERROR), "Failed to set price oracle");
 
-        uni._setCloseFactor(0.5e18); // set close factor
-        uni._setLiquidationIncentive(1.08e18); // set liquidation incentive
+        errorCode = uni._setCloseFactor(0.5e18); // set close factor
+        require(errorCode == uint(ComptrollerErrorReporter.Error.NO_ERROR), "Failed to set close factor");
+        
+        errorCode = uni._setLiquidationIncentive(1.08e18); // set liquidation incentive
+        require(errorCode == uint(ComptrollerErrorReporter.Error.NO_ERROR), "Failed to set liquidation incentive");
 
         vm.stopBroadcast();
 

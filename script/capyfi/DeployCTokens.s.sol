@@ -6,6 +6,7 @@ import { CustomConfig } from "./config/CustomConfig.sol";
 import { CErc20Delegator } from "../../src/contracts/CErc20Delegator.sol";
 import { CErc20Delegate } from "../../src/contracts/CErc20Delegate.sol";
 import { Comptroller } from "../../src/contracts/Comptroller.sol";
+import { ComptrollerErrorReporter } from "../../src/contracts/ErrorReporter.sol";
 import { SimplePriceOracle } from "../../src/contracts/SimplePriceOracle.sol";
 import { InterestRateModel } from "../../src/contracts/InterestRateModel.sol";
 import { CLac } from "../../src/contracts/CLac.sol";
@@ -120,7 +121,8 @@ contract DeployCTokens is CustomConfig, Script {
     function setCtokenConfig(CTokenInfo memory _cToken, address _cTokenAddress) public {
         // Support market
         Comptroller comptroller = Comptroller(_cToken.args.unitroller);
-        comptroller._supportMarket(CToken(_cTokenAddress));
+        uint errorCode = comptroller._supportMarket(CToken(_cTokenAddress));
+        require(errorCode == uint(ComptrollerErrorReporter.Error.NO_ERROR), "Failed to support market");
 
         SimplePriceOracle priceOracle = SimplePriceOracle(address(comptroller.oracle()));
 
@@ -133,7 +135,8 @@ contract DeployCTokens is CustomConfig, Script {
 
         // Set collateral factor
         if (_cToken.config.collateralFactor > 0) {
-            comptroller._setCollateralFactor(CToken(_cTokenAddress), _cToken.config.collateralFactor);
+            errorCode = comptroller._setCollateralFactor(CToken(_cTokenAddress), _cToken.config.collateralFactor);
+            require(errorCode == uint(ComptrollerErrorReporter.Error.NO_ERROR), "Failed to set collateral factor");
         }
     }
 }
