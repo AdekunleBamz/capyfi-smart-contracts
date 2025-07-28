@@ -14,9 +14,9 @@ contract CapyfiAggregatorV3 is AggregatorV2V3Interface, Ownable2Step {
         uint80 answeredInRound;
     }
 
-    uint8 private _decimals;
+    uint8 private immutable _decimals;
     string private _description;
-    uint256 private _version;
+    uint256 private immutable _version;
     
     // Chainlink-compatible round ID management
     uint16 private currentPhaseId;
